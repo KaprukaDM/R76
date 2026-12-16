@@ -17,11 +17,53 @@ const knowledge = await fs.readFile(path.join(__dirname, 'knowledge', 'partner-c
 const uploadsDir = path.join(__dirname, 'knowledge', 'uploads');
 const trainingPath = path.join(__dirname, 'knowledge', 'training.json');
 const usagePath = path.join(__dirname, 'knowledge', 'usage.json');
+const categoryContactsPath = path.join(uploadsDir, 'category-contact-list.md');
 const inputCostPerMillion = Number(process.env.OPENAI_INPUT_COST_PER_MILLION || 0.40);
 const cachedInputCostPerMillion = Number(process.env.OPENAI_CACHED_INPUT_COST_PER_MILLION || 0.10);
 const outputCostPerMillion = Number(process.env.OPENAI_OUTPUT_COST_PER_MILLION || 1.60);
 await fs.mkdir(uploadsDir, { recursive: true });
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+
+function parseCategoryContacts(markdown) {
+  return [...markdown.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/gm)]
+    .filter((match) => !/^category$/i.test(match[1].trim()))
+    .map((match) => ({ category: match[1].trim(), person: match[2].trim(), phone: match[3].trim() }));
+}
+
+let categoryContacts = [];
+try {
+  categoryContacts = parseCategoryContacts(await fs.readFile(categoryContactsPath, 'utf8'));
+} catch (error) {
+  console.warn('Could not load category contact routing:', error.message);
+}
+
+const categoryAliases = {
+  Clothing: ['clothing', 'clothes', 'apparel'],
+  'Greeting cards': ['greeting card', 'greeting cards'],
+  Grocery: ['grocery', 'groceries'],
+  'Jewelry/watches': ['jewelry', 'jewellery', 'watches', 'watch'],
+  'Mother and baby': ['mother and baby', 'mother baby', 'baby products'],
+  'Perfumes/fragrances': ['perfume', 'perfumes', 'fragrance', 'fragrances'],
+  Petcare: ['petcare', 'pet care', 'pets'],
+  Religious: ['religious'],
+  Sports: ['sports', 'sport'],
+  'Kids toys': ['kids toys', 'kid toys', 'toys'],
+  Electronics: ['electronics', 'electronic'],
+  'School supplies': ['school supplies', 'stationery'],
+  'Home and lifestyle': ['home and lifestyle', 'home lifestyle'],
+  Pharmacy: ['pharmacy', 'pharmaceutical'],
+  'Soft toys': ['soft toys', 'soft toy'],
+  Chocolates: ['chocolates', 'chocolate'],
+  Bicycles: ['bicycles', 'bicycle', 'cycle'],
+  Hampers: ['hampers', 'hamper'],
+  'Party supplies': ['party supplies', 'party items'],
+  'Adult products': ['adult products', 'adult product'],
+  Automobile: ['automobile', 'automotive', 'auto parts', 'car parts'],
+  'Bags/fashion/shoes': ['bags', 'fashion', 'shoes', 'footwear'],
+  Books: ['books', 'book'],
+  Cosmetics: ['cosmetics', 'cosmetic', 'makeup'],
+  Giftset: ['giftset', 'gift set', 'gift sets'],
+};
 
 const baseInstructions = `You are R76, the English support chatbot for Kapruka Partner Central.
 
@@ -33,6 +75,12 @@ Response style:
 - Expand only when the user asks for more detail.
 - Match the user's language: reply in English for English, Sinhala Unicode for Sinhala, Singlish when the user writes Singlish, and a natural mix when the user mixes languages. Keep Kapruka menu and button labels in their original English form.
 - Do not mention Rajinism or Rajinikanth in the answer.
+
+Conversation context:
+- Read the full recent conversation, not only the latest message.
+- Resolve follow-up phrases such as "that", "the number", "how about it", and "this category" from the latest clear user-provided context.
+- Do not ask the user to repeat a category, language, or workflow detail that they already provided in the conversation.
+- Treat assistant messages as previous answers, not as new user facts; use user messages to determine the user's active category or intent.
 
 Category contact routing:
 - When the user asks for more information, a category person, a category phone number, or category-specific help, inspect the category contact list in the knowledge base.
@@ -172,6 +220,33 @@ function languageInstruction(language) {
   return 'Reply in English.';
 }
 
+function findCategoriesInMessages(messages) {
+  const userText = messages
+    .filter((message) => message.role === 'user')
+    .map((message) => message.content.toLowerCase())
+    .join('\n');
+  return categoryContacts.filter((contact) => {
+    const aliases = categoryAliases[contact.category] || [contact.category.toLowerCase()];
+    return aliases.some((alias) => new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\b`, 'i').test(userText));
+  });
+}
+
+function isCategoryContactRequest(message) {
+  return /\b(category|contact|number|phone|person|officer|handler|handling|more information|details)\b/i.test(message);
+}
+
+function categoryContactReply(contact, language) {
+  if (language === 'Sinhala Unicode') return `${contact.category} කාණ්ඩය සඳහා සම්බන්ධතා පුද්ගලයා: ${contact.person}. දුරකථන: ${contact.phone}.`;
+  if (language.startsWith('Singlish')) return `${contact.category} category eke contact person: ${contact.person}. Phone: ${contact.phone}.`;
+  return `${contact.category} category contact: ${contact.person}. Phone: ${contact.phone}.`;
+}
+
+function categoryClarificationReply(language) {
+  if (language === 'Sinhala Unicode') return 'මෙය කුමන කාණ්ඩය ගැනද? උදාහරණයක් ලෙස Clothing, Electronics, Grocery හෝ Cosmetics කියන්න.';
+  if (language.startsWith('Singlish')) return 'Meeka mona category ekata adaalada? Udaharanayak widihata Clothing, Electronics, Grocery nathnam Cosmetics kiyanna.';
+  return 'Which category is this about? For example, Clothing, Electronics, Grocery, or Cosmetics.';
+}
+
 function getTrainingKnowledge(entries) {
   if (!entries.length) return '';
   const examples = entries.map((entry) => `Question: ${entry.question}\nExpected answer: ${entry.answer}`).join('\n\n');
@@ -284,6 +359,16 @@ app.post('/api/chat', async (req, res) => {
   const exactTraining = training.find((entry) => normalizeQuestion(entry.question) === normalizeQuestion(cleanMessages.at(-1).content));
   if (exactTraining) return res.json({ reply: exactTraining.answer, trained: true });
   const replyLanguage = detectReplyLanguage(cleanMessages.at(-1).content);
+
+  if (isCategoryContactRequest(cleanMessages.at(-1).content)) {
+    const matchedCategories = findCategoriesInMessages(cleanMessages);
+    if (matchedCategories.length === 1) {
+      return res.json({ reply: categoryContactReply(matchedCategories[0], replyLanguage), routedCategory: matchedCategories[0].category });
+    }
+    if (matchedCategories.length !== 1) {
+      return res.json({ reply: categoryClarificationReply(replyLanguage), needsCategory: true });
+    }
+  }
 
   if (!openai) {
     return res.status(503).json({

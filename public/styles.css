@@ -141,6 +141,15 @@ h1 { font-size: 22px; letter-spacing: -0.8px; }
 .file-type { display: grid; flex: 0 0 32px; width: 32px; height: 32px; place-items: center; color: var(--green); background: #e9f3e9; border-radius: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; }.file-meta { min-width: 0; flex: 1; }.file-name { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }.file-size { margin-top: 3px; color: var(--muted); font-size: 10px; }.remove-file { padding: 6px; color: #a4afa8; background: transparent; border: 0; font-size: 17px; }.remove-file:hover { color: #c16956; }
 .empty-files { padding: 32px; color: var(--muted); background: rgba(255,255,255,.5); border: 1px dashed var(--line); border-radius: 13px; font-size: 13px; text-align: center; }
 .file-lock { color: var(--green); font-size: 10px; font-weight: 700; }
+.history-view { padding: 42px clamp(22px, 6vw, 90px); overflow-y: auto; }
+.history-heading { display: flex; align-items: flex-start; justify-content: space-between; max-width: 720px; width: 100%; margin: 0 auto 25px; gap: 16px; }
+.history-heading h3 { margin: 8px 0 10px; font-family: "Playfair Display", serif; font-size: clamp(27px, 3vw, 38px); font-weight: 600; letter-spacing: -1.2px; }
+.history-heading p:not(.welcome-kicker) { max-width: 480px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.history-list { max-width: 720px; width: 100%; margin: 0 auto; }
+.history-row { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.history-row:first-child { border-radius: 13px 13px 0 0; }.history-row:last-child { border-bottom: 0; border-radius: 0 0 13px 13px; }
+.history-copy { flex: 1; min-width: 0; }.history-copy strong, .history-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.history-copy strong { color: var(--green-dark); font-size: 13px; }.history-copy small { margin-top: 5px; color: var(--muted); font-size: 10px; }
+.history-actions { display: flex; gap: 5px; }.load-history, .delete-history { padding: 6px 8px; background: transparent; border: 0; border-radius: 6px; font-size: 10px; }.load-history { color: var(--green); }.delete-history { color: #b36d5d; }.load-history:hover, .delete-history:hover { background: #f0f3ee; }
 .training-view { padding: 42px clamp(22px, 6vw, 90px); overflow-y: auto; }
 .training-heading { display: flex; align-items: flex-start; justify-content: space-between; max-width: 720px; width: 100%; margin: 0 auto 25px; }
 .training-heading h3 { margin: 8px 0 10px; font-family: "Playfair Display", serif; font-size: clamp(27px, 3vw, 38px); font-weight: 600; letter-spacing: -1.2px; }

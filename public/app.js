@@ -7,6 +7,7 @@ const statusText = document.querySelector('#status-text');
 const suggestionButtons = document.querySelectorAll('[data-prompt]');
 const viewTabs = document.querySelectorAll('.view-tab');
 const chatView = document.querySelector('#chat-view');
+const historyView = document.querySelector('#history-view');
 const filesView = document.querySelector('#files-view');
 const trainingView = document.querySelector('#training-view');
 const costView = document.querySelector('#cost-view');
@@ -14,6 +15,9 @@ const uploadForm = document.querySelector('#upload-form');
 const fileInput = document.querySelector('#file-input');
 const fileList = document.querySelector('#file-list');
 const fileCount = document.querySelector('#file-count');
+const historyCount = document.querySelector('#history-count');
+const historyList = document.querySelector('#history-list');
+const clearHistory = document.querySelector('#clear-history');
 const fileListCount = document.querySelector('#file-list-count');
 const uploadStatus = document.querySelector('#upload-status');
 const trainingForm = document.querySelector('#training-form');
@@ -35,7 +39,102 @@ const costRate = document.querySelector('#cost-rate');
 const costRecentCount = document.querySelector('#cost-recent-count');
 const costList = document.querySelector('#cost-list');
 
+const historyStorageKey = 'r76-chat-history-v1';
 let conversation = [];
+let currentChatId = null;
+
+function getChatHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(historyStorageKey) || '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveChatHistory(history) {
+  localStorage.setItem(historyStorageKey, JSON.stringify(history.slice(0, 50)));
+  historyCount.textContent = history.length;
+}
+
+function persistCurrentConversation() {
+  const messages = conversation.filter((message) => message?.content);
+  if (!messages.some((message) => message.role === 'user')) return;
+  const history = getChatHistory();
+  const firstQuestion = messages.find((message) => message.role === 'user')?.content || 'New conversation';
+  const now = new Date().toISOString();
+  const entry = history.find((item) => item.id === currentChatId);
+  if (entry) {
+    entry.messages = messages;
+    entry.updatedAt = now;
+    entry.title = firstQuestion.slice(0, 80);
+  } else {
+    currentChatId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    history.unshift({ id: currentChatId, title: firstQuestion.slice(0, 80), messages, createdAt: now, updatedAt: now });
+  }
+  history.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+  saveChatHistory(history);
+  renderHistory(history);
+}
+
+function renderConversation() {
+  messagesEl.innerHTML = '';
+  if (!conversation.length) {
+    showWelcome();
+    return;
+  }
+  let lastQuestion = '';
+  conversation.forEach((message) => {
+    if (message.role === 'user') {
+      lastQuestion = message.content;
+      addMessage('user', message.content);
+    } else if (message.role === 'assistant') {
+      addMessage('assistant', message.content, { question: lastQuestion });
+    }
+  });
+}
+
+function renderHistory(history = getChatHistory()) {
+  historyCount.textContent = history.length;
+  if (!history.length) {
+    historyList.innerHTML = '<div class="empty-files">No saved conversations yet. Your completed chats will appear here.</div>';
+    return;
+  }
+  historyList.innerHTML = history.map((entry) => {
+    const messageCount = Array.isArray(entry.messages) ? entry.messages.length : 0;
+    const updated = new Date(entry.updatedAt).toLocaleString();
+    return `<article class="history-row"><div class="history-copy"><strong>${escapeHtml(entry.title || 'Conversation')}</strong><small>${updated} · ${messageCount} message${messageCount === 1 ? '' : 's'}</small></div><div class="history-actions"><button class="load-history" type="button" data-id="${escapeHtml(entry.id)}">Open</button><button class="delete-history" type="button" data-id="${escapeHtml(entry.id)}">Delete</button></div></article>`;
+  }).join('');
+  historyList.querySelectorAll('.load-history').forEach((button) => {
+    button.addEventListener('click', () => {
+      const entry = getChatHistory().find((item) => item.id === button.dataset.id);
+      if (!entry) return;
+      persistCurrentConversation();
+      currentChatId = entry.id;
+      conversation = Array.isArray(entry.messages) ? entry.messages : [];
+      renderConversation();
+      viewTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.view === 'chat'));
+      chatView.hidden = false;
+      historyView.hidden = true;
+      filesView.hidden = true;
+      trainingView.hidden = true;
+      costView.hidden = true;
+      input.focus();
+    });
+  });
+  historyList.querySelectorAll('.delete-history').forEach((button) => {
+    button.addEventListener('click', () => {
+      const history = getChatHistory().filter((item) => item.id !== button.dataset.id);
+      if (currentChatId === button.dataset.id) {
+        currentChatId = null;
+        conversation = [];
+        renderConversation();
+      }
+      saveChatHistory(history);
+      renderHistory(history);
+    });
+  });
+}
 
 function showWelcome() {
   messagesEl.innerHTML = `
@@ -112,6 +211,7 @@ async function sendMessage(content) {
     if (!response.ok) throw new Error(data.error || 'Something went wrong.');
     conversation.push({ role: 'assistant', content: data.reply });
     addMessage('assistant', data.reply, { question: text });
+    persistCurrentConversation();
     if (!costView.hidden) loadCosts();
   } catch (error) {
     typing.remove();
@@ -141,9 +241,19 @@ input.addEventListener('keydown', (event) => {
 });
 
 clearButton.addEventListener('click', () => {
+  persistCurrentConversation();
   conversation = [];
+  currentChatId = null;
   showWelcome();
   input.focus();
+});
+
+clearHistory.addEventListener('click', () => {
+  if (!getChatHistory().length || !window.confirm('Delete all saved chat history from this browser?')) return;
+  localStorage.removeItem(historyStorageKey);
+  currentChatId = null;
+  saveChatHistory([]);
+  renderHistory([]);
 });
 
 suggestionButtons.forEach((button) => {
@@ -152,15 +262,18 @@ suggestionButtons.forEach((button) => {
 
 viewTabs.forEach((button) => {
   button.addEventListener('click', () => {
+    const isHistory = button.dataset.view === 'history';
     const isFiles = button.dataset.view === 'files';
     const isTraining = button.dataset.view === 'training';
     const isCost = button.dataset.view === 'cost';
     viewTabs.forEach((tab) => tab.classList.toggle('active', tab === button));
-    chatView.hidden = isFiles || isTraining || isCost;
+    chatView.hidden = isHistory || isFiles || isTraining || isCost;
+    historyView.hidden = !isHistory;
     filesView.hidden = !isFiles;
     trainingView.hidden = !isTraining;
     costView.hidden = !isCost;
-    if (isFiles) loadFiles();
+    if (isHistory) renderHistory();
+    else if (isFiles) loadFiles();
     else if (isTraining) loadTraining();
     else if (isCost) loadCosts();
     else input.focus();
@@ -359,6 +472,7 @@ async function checkHealth() {
 }
 
 showWelcome();
+renderHistory();
 checkHealth();
 loadFiles();
 loadTraining();

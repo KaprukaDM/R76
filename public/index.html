@@ -53,6 +53,7 @@
           </div>
           <nav class="view-tabs" aria-label="R76 views">
             <button class="view-tab active" data-view="chat" type="button">Chat</button>
+            <button class="view-tab" data-view="history" type="button">History <span id="history-count">0</span></button>
             <button class="view-tab" data-view="files" type="button">Files <span id="file-count">0</span></button>
             <button class="view-tab" data-view="training" type="button">Training <span id="training-count">0</span></button>
             <button class="view-tab" data-view="cost" type="button">Cost</button>
@@ -92,6 +93,18 @@
           </form>
           <div class="file-list-head"><p class="eyebrow">Uploaded files</p><span id="file-list-count">0 files</span></div>
           <div id="file-list" class="file-list"></div>
+        </section>
+
+        <section id="history-view" class="view-panel history-view" hidden>
+          <div class="history-heading">
+            <div>
+              <p class="welcome-kicker">Your conversations</p>
+              <h3>Chat history.</h3>
+              <p>Saved in this browser so you can return to earlier Partner Central questions.</p>
+            </div>
+            <button id="clear-history" class="secondary-button" type="button">Clear history</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
         </section>
 
         <section id="training-view" class="view-panel training-view" hidden>
