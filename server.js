@@ -16,6 +16,10 @@ const model = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const knowledge = await fs.readFile(path.join(__dirname, 'knowledge', 'partner-central.md'), 'utf8');
 const uploadsDir = path.join(__dirname, 'knowledge', 'uploads');
 const trainingPath = path.join(__dirname, 'knowledge', 'training.json');
+const usagePath = path.join(__dirname, 'knowledge', 'usage.json');
+const inputCostPerMillion = Number(process.env.OPENAI_INPUT_COST_PER_MILLION || 0.40);
+const cachedInputCostPerMillion = Number(process.env.OPENAI_CACHED_INPUT_COST_PER_MILLION || 0.10);
+const outputCostPerMillion = Number(process.env.OPENAI_OUTPUT_COST_PER_MILLION || 1.60);
 await fs.mkdir(uploadsDir, { recursive: true });
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
@@ -94,6 +98,34 @@ async function saveTraining(entries) {
   await fs.writeFile(trainingPath, JSON.stringify(entries, null, 2), 'utf8');
 }
 
+async function getUsage() {
+  try {
+    const saved = JSON.parse(await fs.readFile(usagePath, 'utf8'));
+    return saved && Array.isArray(saved.requests) ? saved : { requests: [] };
+  } catch (error) {
+    if (error.code === 'ENOENT') return { requests: [] };
+    throw error;
+  }
+}
+
+async function recordUsage(usage) {
+  const saved = await getUsage();
+  saved.requests.push(usage);
+  saved.requests = saved.requests.slice(-1000);
+  await fs.writeFile(usagePath, JSON.stringify(saved, null, 2), 'utf8');
+}
+
+function summarizeUsage(saved) {
+  const totals = saved.requests.reduce((result, item) => ({
+    requests: result.requests + 1,
+    inputTokens: result.inputTokens + (item.inputTokens || 0),
+    cachedInputTokens: result.cachedInputTokens + (item.cachedInputTokens || 0),
+    outputTokens: result.outputTokens + (item.outputTokens || 0),
+    estimatedCostUsd: result.estimatedCostUsd + (item.estimatedCostUsd || 0),
+  }), { requests: 0, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 });
+  return { ...totals, estimatedCostUsd: Number(totals.estimatedCostUsd.toFixed(8)) };
+}
+
 function normalizeQuestion(value) {
   return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -148,6 +180,16 @@ app.delete('/api/files/:storedName', async (req, res) => {
 
 app.get('/api/training', async (_req, res) => {
   res.json({ entries: await getTraining() });
+});
+
+app.get('/api/costs', async (_req, res) => {
+  const saved = await getUsage();
+  res.json({
+    model,
+    rates: { inputPerMillion: inputCostPerMillion, cachedInputPerMillion: cachedInputCostPerMillion, outputPerMillion: outputCostPerMillion },
+    totals: summarizeUsage(saved),
+    recent: saved.requests.slice(-20).reverse(),
+  });
 });
 
 app.post('/api/training', async (req, res) => {
@@ -213,10 +255,26 @@ app.post('/api/chat', async (req, res) => {
       instructions: `${baseInstructions}${uploadedKnowledge}${getTrainingKnowledge(training)}\n---`,
       input: cleanMessages,
       store: false,
-      max_output_tokens: 450,
+      max_output_tokens: 320,
+      prompt_cache_key: 'r76-partner-central-v1',
+      prompt_cache_retention: '24h',
     });
 
-    res.json({ reply: response.output_text || 'I could not generate a response. Please try again.' });
+    const inputTokens = response.usage?.input_tokens || 0;
+    const cachedInputTokens = response.usage?.input_tokens_details?.cached_tokens || 0;
+    const outputTokens = response.usage?.output_tokens || 0;
+    const uncachedInputTokens = Math.max(0, inputTokens - cachedInputTokens);
+    const estimatedCostUsd = (uncachedInputTokens * inputCostPerMillion + cachedInputTokens * cachedInputCostPerMillion + outputTokens * outputCostPerMillion) / 1_000_000;
+    await recordUsage({
+      createdAt: new Date().toISOString(),
+      model,
+      inputTokens,
+      cachedInputTokens,
+      outputTokens,
+      estimatedCostUsd: Number(estimatedCostUsd.toFixed(8)),
+    });
+
+    res.json({ reply: response.output_text || 'I could not generate a response. Please try again.', usage: { inputTokens, cachedInputTokens, outputTokens, estimatedCostUsd } });
   } catch (error) {
     console.error('OpenAI request failed:', { status: error?.status, code: error?.code, requestId: error?.request_id });
     const message = error?.status === 401

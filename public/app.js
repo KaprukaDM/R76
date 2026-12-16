@@ -9,6 +9,7 @@ const viewTabs = document.querySelectorAll('.view-tab');
 const chatView = document.querySelector('#chat-view');
 const filesView = document.querySelector('#files-view');
 const trainingView = document.querySelector('#training-view');
+const costView = document.querySelector('#cost-view');
 const uploadForm = document.querySelector('#upload-form');
 const fileInput = document.querySelector('#file-input');
 const fileList = document.querySelector('#file-list');
@@ -24,6 +25,15 @@ const trainingList = document.querySelector('#training-list');
 const trainingCount = document.querySelector('#training-count');
 const trainingListCount = document.querySelector('#training-list-count');
 const cancelTraining = document.querySelector('#cancel-training');
+const costModel = document.querySelector('#cost-model');
+const totalCost = document.querySelector('#total-cost');
+const totalRequests = document.querySelector('#total-requests');
+const inputTokens = document.querySelector('#input-tokens');
+const cachedInputTokens = document.querySelector('#cached-input-tokens');
+const outputTokens = document.querySelector('#output-tokens');
+const costRate = document.querySelector('#cost-rate');
+const costRecentCount = document.querySelector('#cost-recent-count');
+const costList = document.querySelector('#cost-list');
 
 let conversation = [];
 
@@ -84,6 +94,7 @@ async function sendMessage(content) {
     if (!response.ok) throw new Error(data.error || 'Something went wrong.');
     conversation.push({ role: 'assistant', content: data.reply });
     addMessage('assistant', data.reply, { question: text });
+    if (!costView.hidden) loadCosts();
   } catch (error) {
     typing.remove();
     addMessage('assistant', `I’m sorry — ${error.message}`);
@@ -125,12 +136,15 @@ viewTabs.forEach((button) => {
   button.addEventListener('click', () => {
     const isFiles = button.dataset.view === 'files';
     const isTraining = button.dataset.view === 'training';
+    const isCost = button.dataset.view === 'cost';
     viewTabs.forEach((tab) => tab.classList.toggle('active', tab === button));
-    chatView.hidden = isFiles || isTraining;
+    chatView.hidden = isFiles || isTraining || isCost;
     filesView.hidden = !isFiles;
     trainingView.hidden = !isTraining;
+    costView.hidden = !isCost;
     if (isFiles) loadFiles();
     else if (isTraining) loadTraining();
+    else if (isCost) loadCosts();
     else input.focus();
   });
 });
@@ -256,6 +270,38 @@ async function loadTraining() {
   }
 }
 
+function formatUsd(value) {
+  return `$${Number(value || 0).toFixed(4)}`;
+}
+
+function renderCosts(data) {
+  const totals = data.totals || {};
+  costModel.textContent = data.model || 'Model unavailable';
+  totalCost.textContent = formatUsd(totals.estimatedCostUsd);
+  totalRequests.textContent = Number(totals.requests || 0).toLocaleString();
+  inputTokens.textContent = Number(totals.inputTokens || 0).toLocaleString();
+  cachedInputTokens.textContent = Number(totals.cachedInputTokens || 0).toLocaleString();
+  outputTokens.textContent = Number(totals.outputTokens || 0).toLocaleString();
+  costRate.textContent = `Configured rates: $${Number(data.rates?.inputPerMillion || 0).toFixed(2)} input · $${Number(data.rates?.cachedInputPerMillion || 0).toFixed(2)} cached · $${Number(data.rates?.outputPerMillion || 0).toFixed(2)} output per 1M tokens`;
+  const recent = data.recent || [];
+  costRecentCount.textContent = `${recent.length} recent request${recent.length === 1 ? '' : 's'}`;
+  if (!recent.length) {
+    costList.innerHTML = '<div class="empty-files">No API usage recorded yet.</div>';
+    return;
+  }
+  costList.innerHTML = recent.map((item) => `<div class="cost-row"><div><strong>${new Date(item.createdAt).toLocaleString()}</strong><small>${Number(item.inputTokens || 0).toLocaleString()} input · ${Number(item.outputTokens || 0).toLocaleString()} output tokens</small></div><b>${formatUsd(item.estimatedCostUsd)}</b></div>`).join('');
+}
+
+async function loadCosts() {
+  try {
+    const response = await fetch('/api/costs');
+    const data = await response.json();
+    renderCosts(data);
+  } catch {
+    costList.innerHTML = '<div class="empty-files">Could not load cost usage.</div>';
+  }
+}
+
 trainingForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const question = trainingQuestion.value.trim();
@@ -298,3 +344,4 @@ showWelcome();
 checkHealth();
 loadFiles();
 loadTraining();
+loadCosts();

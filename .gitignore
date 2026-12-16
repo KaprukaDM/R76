@@ -4,5 +4,7 @@ node_modules/
 !.env.example
 npm-debug.log*
 *.log
-knowledge/uploads/
+knowledge/uploads/*
+!knowledge/uploads/terms-and-conditions.pdf
 knowledge/training.json
+knowledge/usage.json

@@ -54,6 +54,7 @@
             <button class="view-tab active" data-view="chat" type="button">Chat</button>
             <button class="view-tab" data-view="files" type="button">Files <span id="file-count">0</span></button>
             <button class="view-tab" data-view="training" type="button">Training <span id="training-count">0</span></button>
+            <button class="view-tab" data-view="cost" type="button">Cost</button>
           </nav>
           <button id="clear-button" class="clear-button" type="button" title="Start a new conversation">New chat <span>↗</span></button>
         </header>
@@ -114,6 +115,27 @@
           </form>
           <div class="file-list-head"><p class="eyebrow">Saved training</p><span id="training-list-count">0 entries</span></div>
           <div id="training-list" class="training-list"></div>
+        </section>
+
+        <section id="cost-view" class="view-panel cost-view" hidden>
+          <div class="cost-heading">
+            <div>
+              <p class="welcome-kicker">Usage estimate</p>
+              <h3>Know what R76 is using.</h3>
+              <p>Estimated OpenAI cost based on tokens returned by the API. Your OpenAI billing dashboard is the final source of truth.</p>
+            </div>
+            <div class="cost-model" id="cost-model">Loading model…</div>
+          </div>
+          <div class="cost-cards">
+            <div class="cost-card cost-card-main"><span>Estimated total</span><strong id="total-cost">$0.0000</strong><small>USD</small></div>
+            <div class="cost-card"><span>Requests</span><strong id="total-requests">0</strong><small>API calls</small></div>
+            <div class="cost-card"><span>Input tokens</span><strong id="input-tokens">0</strong><small>sent</small></div>
+            <div class="cost-card"><span>Cached input</span><strong id="cached-input-tokens">0</strong><small>reused</small></div>
+            <div class="cost-card"><span>Output tokens</span><strong id="output-tokens">0</strong><small>generated</small></div>
+          </div>
+          <div class="cost-rate" id="cost-rate">Rates loading…</div>
+          <div class="file-list-head"><p class="eyebrow">Recent requests</p><span id="cost-recent-count">0 requests</span></div>
+          <div id="cost-list" class="cost-list"></div>
         </section>
       </section>
     </main>
