@@ -268,7 +268,7 @@ async function checkHealth() {
   try {
     const response = await fetch('/api/health');
     const data = await response.json();
-    statusText.textContent = data.configured ? 'AI service connected' : 'Add API key to connect';
+    statusText.textContent = data.configured ? 'API key loaded' : 'Add API key to connect';
     document.querySelector('.status-dot').style.background = data.configured ? 'var(--lime)' : '#f2bb67';
   } catch {
     statusText.textContent = 'Server unavailable';

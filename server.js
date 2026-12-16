@@ -212,7 +212,7 @@ app.post('/api/chat', async (req, res) => {
 
     res.json({ reply: response.output_text || 'I could not generate a response. Please try again.' });
   } catch (error) {
-    console.error('OpenAI request failed:', error);
+    console.error('OpenAI request failed:', { status: error?.status, code: error?.code, requestId: error?.request_id });
     const message = error?.status === 401
       ? 'The OpenAI API key was rejected. Check OPENAI_API_KEY in your .env file.'
       : 'R76 could not reach the AI service right now. Please try again in a moment.';
