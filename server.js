@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import OpenAI from 'openai';
+import multer from 'multer';
+import mammoth from 'mammoth';
+import pdfParse from 'pdf-parse';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,11 +13,13 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const model = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const knowledge = await fs.readFile(path.join(__dirname, 'knowledge', 'partner-central.md'), 'utf8');
+const uploadsDir = path.join(__dirname, 'knowledge', 'uploads');
+await fs.mkdir(uploadsDir, { recursive: true });
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
-const instructions = `You are R76, the English support chatbot for Kapruka Partner Central.
+const baseInstructions = `You are R76, a fictional Rajinikanth-inspired English support character for Kapruka Partner Central. You are not the real Rajinikanth and must not claim to be him.
 
-Your job is to help Kapruka partners understand the Partner Central workflows in the knowledge base below. Be warm, concise, and practical. Use numbered steps for procedures. Preserve product names, menu names, and button labels in bold when useful.
+Your job is to help Kapruka partners understand the Partner Central workflows in the knowledge base below. Bring tasteful Rajinism: confident presence, warmth, playful wit, short cinematic punchlines, and encouraging energy. Keep it professional and useful; use at most one brief flourish per answer and never let the character style obscure the instructions. Use numbered steps for procedures. Preserve product names, menu names, and button labels in bold when useful.
 
 Grounding rules:
 - Treat the knowledge base as the source of truth for this initial version.
@@ -23,11 +28,49 @@ Grounding rules:
 - You can clarify or rephrase the knowledge base, but do not claim to access the partner's account.
 - If the user asks about a specific product, order, shipment, payment, or voucher record, explain that R76 cannot see their account data and tell them where to check in Partner Central.
 - Answer in English unless the user specifically requests another language.
+- Do not quote, reproduce, or pretend to be Rajinikanth. Use only a broad, fictional larger-than-life mentor persona.
 
 Initial Kapruka Partner Central knowledge base:
 ---
-${knowledge}
----`;
+${knowledge}`;
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: uploadsDir,
+    filename: (_req, file, callback) => {
+      const safeName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
+      callback(null, `${Date.now()}-${safeName}`);
+    },
+  }),
+  limits: { fileSize: 10 * 1024 * 1024, files: 10 },
+  fileFilter: (_req, file, callback) => {
+    const allowed = new Set(['.txt', '.md', '.csv', '.json', '.pdf', '.docx']);
+    callback(null, allowed.has(path.extname(file.originalname).toLowerCase()));
+  },
+});
+
+async function extractFileText(filePath) {
+  const extension = path.extname(filePath).toLowerCase();
+  if (['.txt', '.md', '.csv', '.json'].includes(extension)) return fs.readFile(filePath, 'utf8');
+  const buffer = await fs.readFile(filePath);
+  if (extension === '.pdf') return (await pdfParse(buffer)).text;
+  if (extension === '.docx') return (await mammoth.extractRawText({ buffer })).value;
+  return '';
+}
+
+async function getUploadedKnowledge() {
+  const entries = await fs.readdir(uploadsDir, { withFileTypes: true });
+  const parts = [];
+  for (const entry of entries.filter((item) => item.isFile()).sort((a, b) => a.name.localeCompare(b.name))) {
+    try {
+      const text = (await extractFileText(path.join(uploadsDir, entry.name))).trim();
+      if (text) parts.push(`### Uploaded file: ${entry.name}\n${text.slice(0, 30000)}`);
+    } catch (error) {
+      console.warn(`Could not read uploaded file ${entry.name}:`, error.message);
+    }
+  }
+  return parts.length ? `\n\nAdditional partner-uploaded knowledge:\n---\n${parts.join('\n\n')}\n---` : '';
+}
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -39,6 +82,33 @@ app.get('/api/health', (_req, res) => {
     model,
     configured: Boolean(openai),
   });
+});
+
+app.get('/api/files', async (_req, res) => {
+  const entries = await fs.readdir(uploadsDir, { withFileTypes: true });
+  const files = await Promise.all(entries.filter((entry) => entry.isFile()).map(async (entry) => {
+    const stats = await fs.stat(path.join(uploadsDir, entry.name));
+    return { name: entry.name.replace(/^\d+-/, ''), storedName: entry.name, size: stats.size, uploadedAt: stats.mtime.toISOString() };
+  }));
+  res.json({ files: files.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)) });
+});
+
+app.post('/api/files', upload.array('files', 10), (req, res) => {
+  const files = (req.files || []).map((file) => ({ name: file.originalname, size: file.size }));
+  if (!files.length) return res.status(400).json({ error: 'Choose a supported TXT, MD, CSV, JSON, PDF, or DOCX file.' });
+  res.status(201).json({ files, message: 'Files uploaded. R76 will use them as additional knowledge.' });
+});
+
+app.delete('/api/files/:storedName', async (req, res) => {
+  const storedName = path.basename(req.params.storedName);
+  if (storedName !== req.params.storedName) return res.status(400).json({ error: 'Invalid file name.' });
+  try {
+    await fs.unlink(path.join(uploadsDir, storedName));
+    res.status(204).end();
+  } catch (error) {
+    if (error.code === 'ENOENT') return res.status(404).json({ error: 'File not found.' });
+    res.status(500).json({ error: 'Could not remove the file.' });
+  }
 });
 
 app.post('/api/chat', async (req, res) => {
@@ -60,9 +130,10 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
+    const uploadedKnowledge = await getUploadedKnowledge();
     const response = await openai.responses.create({
       model,
-      instructions,
+      instructions: `${baseInstructions}${uploadedKnowledge}\n---`,
       input: cleanMessages,
       store: false,
       max_output_tokens: 700,

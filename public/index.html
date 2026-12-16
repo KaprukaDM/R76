@@ -14,7 +14,7 @@
     <main class="shell">
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-mark">R<span>76</span></div>
+          <div class="brand-mark"><img src="/assets/r76-rajni-cartoon.png" alt="R76 cartoon mentor" /></div>
           <div>
             <p class="eyebrow">Kapruka Partner Central</p>
             <h1>R76</h1>
@@ -22,9 +22,9 @@
         </div>
 
         <div class="intro-card">
-          <div class="spark">✦</div>
+          <img class="sidebar-portrait" src="/assets/r76-rajni-cartoon.png" alt="Cartoon R76 mentor thinking" />
           <p class="eyebrow">Your partner guide</p>
-          <p class="intro-copy">Product listings, shipments, payments and vouchers — explained clearly.</p>
+          <p class="intro-copy">Product listings, shipments, payments and vouchers — explained with a little Rajinism.</p>
         </div>
 
         <div class="sidebar-section">
@@ -44,24 +44,52 @@
       <section class="chat-panel">
         <header class="chat-header">
           <div class="assistant-profile">
-            <div class="avatar">R</div>
+            <div class="avatar avatar-image"><img src="/assets/r76-rajni-cartoon.png" alt="R76 cartoon mentor" /></div>
             <div>
               <h2>R76 Assistant</h2>
-              <p><span class="online-dot"></span> English support guide</p>
+              <p><span class="online-dot"></span> English support with Rajinism</p>
             </div>
           </div>
+          <nav class="view-tabs" aria-label="R76 views">
+            <button class="view-tab active" data-view="chat" type="button">Chat</button>
+            <button class="view-tab" data-view="files" type="button">Files <span id="file-count">0</span></button>
+          </nav>
           <button id="clear-button" class="clear-button" type="button" title="Start a new conversation">New chat <span>↗</span></button>
         </header>
 
-        <div id="messages" class="messages" aria-live="polite"></div>
+        <section id="chat-view" class="view-panel">
+          <div id="messages" class="messages" aria-live="polite"></div>
 
-        <div class="composer-wrap">
-          <form id="chat-form" class="composer">
-            <textarea id="message-input" rows="1" placeholder="Ask R76 about Partner Central…" aria-label="Message R76"></textarea>
-            <button id="send-button" class="send-button" type="submit" aria-label="Send message"><span>↑</span></button>
+          <div class="composer-wrap">
+            <form id="chat-form" class="composer">
+              <textarea id="message-input" rows="1" placeholder="Ask R76 about Partner Central…" aria-label="Message R76"></textarea>
+              <button id="send-button" class="send-button" type="submit" aria-label="Send message"><span>↑</span></button>
+            </form>
+            <p class="disclaimer">R76 uses the initial and uploaded knowledge base. It cannot access your account or live records.</p>
+          </div>
+        </section>
+
+        <section id="files-view" class="view-panel files-view" hidden>
+          <div class="files-heading">
+            <div>
+              <p class="welcome-kicker">Knowledge room</p>
+              <h3>Give R76 more to work with.</h3>
+              <p>Upload Partner Central guides and documents. R76 will read supported text from them on the next question.</p>
+            </div>
+            <div class="thinking-stamp">✦ Rajinism<br /><span>powered by knowledge</span></div>
+          </div>
+          <form id="upload-form" class="upload-zone">
+            <input id="file-input" type="file" name="files" multiple accept=".txt,.md,.csv,.json,.pdf,.docx" hidden />
+            <label for="file-input" class="upload-label">
+              <span class="upload-icon">↑</span>
+              <span><strong>Choose files to upload</strong><small>TXT, MD, CSV, JSON, PDF or DOCX · up to 10 MB each</small></span>
+            </label>
+            <button class="upload-button" type="submit">Upload files</button>
+            <p id="upload-status" class="upload-status" role="status"></p>
           </form>
-          <p class="disclaimer">R76 uses the initial Partner Central knowledge base. It cannot access your account or live records.</p>
-        </div>
+          <div class="file-list-head"><p class="eyebrow">Uploaded files</p><span id="file-list-count">0 files</span></div>
+          <div id="file-list" class="file-list"></div>
+        </section>
       </section>
     </main>
     <script src="/app.js" defer></script>
