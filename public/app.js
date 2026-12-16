@@ -8,12 +8,22 @@ const suggestionButtons = document.querySelectorAll('[data-prompt]');
 const viewTabs = document.querySelectorAll('.view-tab');
 const chatView = document.querySelector('#chat-view');
 const filesView = document.querySelector('#files-view');
+const trainingView = document.querySelector('#training-view');
 const uploadForm = document.querySelector('#upload-form');
 const fileInput = document.querySelector('#file-input');
 const fileList = document.querySelector('#file-list');
 const fileCount = document.querySelector('#file-count');
 const fileListCount = document.querySelector('#file-list-count');
 const uploadStatus = document.querySelector('#upload-status');
+const trainingForm = document.querySelector('#training-form');
+const trainingId = document.querySelector('#training-id');
+const trainingQuestion = document.querySelector('#training-question');
+const trainingAnswer = document.querySelector('#training-answer');
+const trainingStatus = document.querySelector('#training-status');
+const trainingList = document.querySelector('#training-list');
+const trainingCount = document.querySelector('#training-count');
+const trainingListCount = document.querySelector('#training-list-count');
+const cancelTraining = document.querySelector('#cancel-training');
 
 let conversation = [];
 
@@ -111,10 +121,13 @@ suggestionButtons.forEach((button) => {
 viewTabs.forEach((button) => {
   button.addEventListener('click', () => {
     const isFiles = button.dataset.view === 'files';
+    const isTraining = button.dataset.view === 'training';
     viewTabs.forEach((tab) => tab.classList.toggle('active', tab === button));
-    chatView.hidden = isFiles;
+    chatView.hidden = isFiles || isTraining;
     filesView.hidden = !isFiles;
+    trainingView.hidden = !isTraining;
     if (isFiles) loadFiles();
+    else if (isTraining) loadTraining();
     else input.focus();
   });
 });
@@ -134,7 +147,9 @@ function renderFiles(files) {
   }
   fileList.innerHTML = files.map((file) => {
     const extension = file.name.split('.').pop()?.slice(0, 4) || 'file';
-    return `<div class="file-row"><div class="file-type">${extension}</div><div class="file-meta"><div class="file-name" title="${file.name}">${file.name}</div><div class="file-size">${formatBytes(file.size)}</div></div><button class="remove-file" type="button" data-file="${file.storedName}" aria-label="Remove ${file.name}">×</button></div>`;
+    const badge = file.source === 'initial' ? 'Initial' : extension;
+    const remove = file.readOnly ? '<span class="file-lock">Built in</span>' : `<button class="remove-file" type="button" data-file="${file.storedName}" aria-label="Remove ${file.name}">×</button>`;
+    return `<div class="file-row"><div class="file-type">${badge}</div><div class="file-meta"><div class="file-name" title="${file.name}">${file.name}</div><div class="file-size">${formatBytes(file.size)} · ${file.source === 'initial' ? 'Initial knowledge' : 'Uploaded knowledge'}</div></div>${remove}</div>`;
   }).join('');
   fileList.querySelectorAll('.remove-file').forEach((button) => {
     button.addEventListener('click', async () => {
@@ -172,6 +187,83 @@ uploadForm.addEventListener('submit', async (event) => {
   }
 });
 
+function escapeHtml(value) {
+  return value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+}
+
+function resetTrainingForm() {
+  trainingId.value = '';
+  trainingQuestion.value = '';
+  trainingAnswer.value = '';
+  cancelTraining.hidden = true;
+  trainingStatus.textContent = '';
+}
+
+function renderTraining(entries) {
+  trainingCount.textContent = entries.length;
+  trainingListCount.textContent = `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}`;
+  if (!entries.length) {
+    trainingList.innerHTML = '<div class="empty-files">No training saved yet. Add the first question and expected answer above.</div>';
+    return;
+  }
+  trainingList.innerHTML = entries.map((entry) => `<article class="training-row"><div class="training-copy"><div class="training-question">Q: ${escapeHtml(entry.question)}</div><div class="training-answer">A: ${escapeHtml(entry.answer)}</div></div><div class="training-row-actions"><button class="edit-training" type="button" data-id="${entry.id}">Edit</button><button class="delete-training" type="button" data-id="${entry.id}">Delete</button></div></article>`).join('');
+  trainingList.querySelectorAll('.edit-training').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const entries = await fetch('/api/training').then((response) => response.json());
+      const entry = (entries.entries || []).find((item) => item.id === button.dataset.id);
+      if (!entry) return;
+      trainingId.value = entry.id;
+      trainingQuestion.value = entry.question;
+      trainingAnswer.value = entry.answer;
+      cancelTraining.hidden = false;
+      trainingQuestion.focus();
+      trainingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  trainingList.querySelectorAll('.delete-training').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const response = await fetch(`/api/training/${encodeURIComponent(button.dataset.id)}`, { method: 'DELETE' });
+      if (response.ok) loadTraining();
+    });
+  });
+}
+
+async function loadTraining() {
+  try {
+    const response = await fetch('/api/training');
+    const data = await response.json();
+    renderTraining(data.entries || []);
+  } catch {
+    trainingList.innerHTML = '<div class="empty-files">Could not load saved training.</div>';
+  }
+}
+
+trainingForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const question = trainingQuestion.value.trim();
+  const answer = trainingAnswer.value.trim();
+  if (!question || !answer) {
+    trainingStatus.textContent = 'Add both a question and an expected answer.';
+    return;
+  }
+  const id = trainingId.value;
+  const response = await fetch(id ? `/api/training/${encodeURIComponent(id)}` : '/api/training', {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question, answer }),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    trainingStatus.textContent = data.error || 'Could not save training.';
+    return;
+  }
+  trainingStatus.textContent = id ? 'Training updated — R76 will use it next time.' : 'Training saved — R76 will use it next time.';
+  resetTrainingForm();
+  await loadTraining();
+});
+
+cancelTraining.addEventListener('click', resetTrainingForm);
+
 async function checkHealth() {
   try {
     const response = await fetch('/api/health');
@@ -187,3 +279,4 @@ async function checkHealth() {
 showWelcome();
 checkHealth();
 loadFiles();
+loadTraining();

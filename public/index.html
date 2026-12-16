@@ -53,6 +53,7 @@
           <nav class="view-tabs" aria-label="R76 views">
             <button class="view-tab active" data-view="chat" type="button">Chat</button>
             <button class="view-tab" data-view="files" type="button">Files <span id="file-count">0</span></button>
+            <button class="view-tab" data-view="training" type="button">Training <span id="training-count">0</span></button>
           </nav>
           <button id="clear-button" class="clear-button" type="button" title="Start a new conversation">New chat <span>↗</span></button>
         </header>
@@ -89,6 +90,30 @@
           </form>
           <div class="file-list-head"><p class="eyebrow">Uploaded files</p><span id="file-list-count">0 files</span></div>
           <div id="file-list" class="file-list"></div>
+        </section>
+
+        <section id="training-view" class="view-panel training-view" hidden>
+          <div class="training-heading">
+            <div>
+              <p class="welcome-kicker">Teach R76</p>
+              <h3>Make the right answer stick.</h3>
+              <p>Save a question and the answer you expect. R76 will use your approved answer in future conversations.</p>
+            </div>
+            <div class="training-badge">You teach.<br /><span>R76 remembers.</span></div>
+          </div>
+          <form id="training-form" class="training-form">
+            <input id="training-id" type="hidden" />
+            <label for="training-question">Question</label>
+            <textarea id="training-question" rows="2" placeholder="Example: How do I add a product?"></textarea>
+            <label for="training-answer">Expected answer</label>
+            <textarea id="training-answer" rows="5" placeholder="Type the answer R76 should give next time…"></textarea>
+            <div class="training-actions">
+              <p id="training-status" role="status"></p>
+              <div><button id="cancel-training" class="secondary-button" type="button" hidden>Cancel</button><button class="upload-button" type="submit">Save training</button></div>
+            </div>
+          </form>
+          <div class="file-list-head"><p class="eyebrow">Saved training</p><span id="training-list-count">0 entries</span></div>
+          <div id="training-list" class="training-list"></div>
         </section>
       </section>
     </main>

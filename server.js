@@ -6,6 +6,7 @@ import mammoth from 'mammoth';
 import pdfParse from 'pdf-parse';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -14,6 +15,7 @@ const port = Number(process.env.PORT || 3000);
 const model = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 const knowledge = await fs.readFile(path.join(__dirname, 'knowledge', 'partner-central.md'), 'utf8');
 const uploadsDir = path.join(__dirname, 'knowledge', 'uploads');
+const trainingPath = path.join(__dirname, 'knowledge', 'training.json');
 await fs.mkdir(uploadsDir, { recursive: true });
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
@@ -72,6 +74,30 @@ async function getUploadedKnowledge() {
   return parts.length ? `\n\nAdditional partner-uploaded knowledge:\n---\n${parts.join('\n\n')}\n---` : '';
 }
 
+async function getTraining() {
+  try {
+    const saved = JSON.parse(await fs.readFile(trainingPath, 'utf8'));
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function saveTraining(entries) {
+  await fs.writeFile(trainingPath, JSON.stringify(entries, null, 2), 'utf8');
+}
+
+function normalizeQuestion(value) {
+  return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function getTrainingKnowledge(entries) {
+  if (!entries.length) return '';
+  const examples = entries.map((entry) => `Question: ${entry.question}\nExpected answer: ${entry.answer}`).join('\n\n');
+  return `\n\nHuman-approved training examples. Follow these answers when the user's question matches or closely relates:\n---\n${examples}\n---`;
+}
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -85,12 +111,14 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.get('/api/files', async (_req, res) => {
+  const coreStats = await fs.stat(path.join(__dirname, 'knowledge', 'partner-central.md'));
   const entries = await fs.readdir(uploadsDir, { withFileTypes: true });
-  const files = await Promise.all(entries.filter((entry) => entry.isFile()).map(async (entry) => {
+  const uploadedFiles = await Promise.all(entries.filter((entry) => entry.isFile()).map(async (entry) => {
     const stats = await fs.stat(path.join(uploadsDir, entry.name));
-    return { name: entry.name.replace(/^\d+-/, ''), storedName: entry.name, size: stats.size, uploadedAt: stats.mtime.toISOString() };
+    return { name: entry.name.replace(/^\d+-/, ''), storedName: entry.name, size: stats.size, uploadedAt: stats.mtime.toISOString(), source: 'uploaded', readOnly: false };
   }));
-  res.json({ files: files.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)) });
+  const initialFile = { name: 'partner-central.md', storedName: '__initial__', size: coreStats.size, uploadedAt: coreStats.mtime.toISOString(), source: 'initial', readOnly: true };
+  res.json({ files: [initialFile, ...uploadedFiles.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))] });
 });
 
 app.post('/api/files', upload.array('files', 10), (req, res) => {
@@ -101,6 +129,7 @@ app.post('/api/files', upload.array('files', 10), (req, res) => {
 
 app.delete('/api/files/:storedName', async (req, res) => {
   const storedName = path.basename(req.params.storedName);
+  if (storedName === '__initial__') return res.status(400).json({ error: 'The initial R76 knowledge file cannot be removed.' });
   if (storedName !== req.params.storedName) return res.status(400).json({ error: 'Invalid file name.' });
   try {
     await fs.unlink(path.join(uploadsDir, storedName));
@@ -109,6 +138,44 @@ app.delete('/api/files/:storedName', async (req, res) => {
     if (error.code === 'ENOENT') return res.status(404).json({ error: 'File not found.' });
     res.status(500).json({ error: 'Could not remove the file.' });
   }
+});
+
+app.get('/api/training', async (_req, res) => {
+  res.json({ entries: await getTraining() });
+});
+
+app.post('/api/training', async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
+  if (!question || !answer) return res.status(400).json({ error: 'Both a question and an expected answer are required.' });
+  const entries = await getTraining();
+  const now = new Date().toISOString();
+  const entry = { id: randomUUID(), question: question.slice(0, 1000), answer: answer.slice(0, 6000), createdAt: now, updatedAt: now };
+  entries.unshift(entry);
+  await saveTraining(entries);
+  res.status(201).json({ entry });
+});
+
+app.put('/api/training/:id', async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
+  if (!question || !answer) return res.status(400).json({ error: 'Both a question and an expected answer are required.' });
+  const entries = await getTraining();
+  const entry = entries.find((item) => item.id === req.params.id);
+  if (!entry) return res.status(404).json({ error: 'Training entry not found.' });
+  entry.question = question.slice(0, 1000);
+  entry.answer = answer.slice(0, 6000);
+  entry.updatedAt = new Date().toISOString();
+  await saveTraining(entries);
+  res.json({ entry });
+});
+
+app.delete('/api/training/:id', async (req, res) => {
+  const entries = await getTraining();
+  const next = entries.filter((entry) => entry.id !== req.params.id);
+  if (next.length === entries.length) return res.status(404).json({ error: 'Training entry not found.' });
+  await saveTraining(next);
+  res.status(204).end();
 });
 
 app.post('/api/chat', async (req, res) => {
@@ -123,6 +190,10 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({ error: 'Send a user message to start the conversation.' });
   }
 
+  const training = await getTraining();
+  const exactTraining = training.find((entry) => normalizeQuestion(entry.question) === normalizeQuestion(cleanMessages.at(-1).content));
+  if (exactTraining) return res.json({ reply: exactTraining.answer, trained: true });
+
   if (!openai) {
     return res.status(503).json({
       error: 'R76 is ready, but OPENAI_API_KEY is not configured. Add it to the .env file and restart the server.',
@@ -133,7 +204,7 @@ app.post('/api/chat', async (req, res) => {
     const uploadedKnowledge = await getUploadedKnowledge();
     const response = await openai.responses.create({
       model,
-      instructions: `${baseInstructions}${uploadedKnowledge}\n---`,
+      instructions: `${baseInstructions}${uploadedKnowledge}${getTrainingKnowledge(training)}\n---`,
       input: cleanMessages,
       store: false,
       max_output_tokens: 700,

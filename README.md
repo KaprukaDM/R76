@@ -31,7 +31,10 @@ Set `OPENAI_MODEL` in `.env` if you want to use a different model. The default i
 
 - `knowledge/partner-central.md` — the English knowledge base created from the supplied transcripts.
 - `knowledge/uploads/` — uploaded TXT, MD, CSV, JSON, PDF, and DOCX files are stored here locally and ignored by Git.
+- `knowledge/training.json` — local question-and-answer corrections created in the Training tab; ignored by Git so training stays local.
 - `server.js` — Express server, grounding instructions, health check, and OpenAI Responses API route.
 - `public/` — the R76 browser test interface.
 
 Use the **Files** tab in the frontend to add more partner documents. Uploaded text is extracted on the server and included as additional knowledge for the next chat request. The initial version does not access live Partner Central records. It answers from the supplied and uploaded knowledge and tells the user when a question is outside that scope.
+
+Use the **Training** tab to save a question and the exact answer R76 should use. An exact repeat of a trained question returns the saved answer directly; related questions receive the saved examples as human-approved guidance for the model.
