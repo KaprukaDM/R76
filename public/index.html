@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1f1e" />
+    <title>R76 — Kapruka Partner Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">R<span>76</span></div>
+          <div>
+            <p class="eyebrow">Kapruka Partner Central</p>
+            <h1>R76</h1>
+          </div>
+        </div>
+
+        <div class="intro-card">
+          <div class="spark">✦</div>
+          <p class="eyebrow">Your partner guide</p>
+          <p class="intro-copy">Product listings, shipments, payments and vouchers — explained clearly.</p>
+        </div>
+
+        <div class="sidebar-section">
+          <p class="eyebrow">Try asking</p>
+          <button class="suggestion" data-prompt="How do I add a single product?">How do I add a product?</button>
+          <button class="suggestion" data-prompt="How do I submit a consignment shipment?">How do I ship stock?</button>
+          <button class="suggestion" data-prompt="When will I receive my payments?">When are payments made?</button>
+          <button class="suggestion" data-prompt="What is the difference between a physical voucher and an e-voucher?">Physical vs e-voucher</button>
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span id="status-text">Checking connection…</span>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+        <header class="chat-header">
+          <div class="assistant-profile">
+            <div class="avatar">R</div>
+            <div>
+              <h2>R76 Assistant</h2>
+              <p><span class="online-dot"></span> English support guide</p>
+            </div>
+          </div>
+          <button id="clear-button" class="clear-button" type="button" title="Start a new conversation">New chat <span>↗</span></button>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <div class="composer-wrap">
+          <form id="chat-form" class="composer">
+            <textarea id="message-input" rows="1" placeholder="Ask R76 about Partner Central…" aria-label="Message R76"></textarea>
+            <button id="send-button" class="send-button" type="submit" aria-label="Send message"><span>↑</span></button>
+          </form>
+          <p class="disclaimer">R76 uses the initial Partner Central knowledge base. It cannot access your account or live records.</p>
+        </div>
+      </section>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
