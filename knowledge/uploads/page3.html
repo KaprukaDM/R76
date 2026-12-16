@@ -1,0 +1,236 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Seller's listing guide with tabs for overview, listing guidelines, images, descriptions, pricing, and common mistakes</h2>
+
+<style>
+  .slg-wrap { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .slg-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 20px 24px 0; }
+  .slg-header-title { color: #fff; font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .slg-header-sub { color: rgba(255,255,255,0.85); font-size: 13px; margin: 0 0 16px; }
+  .slg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+  .slg-tabs::-webkit-scrollbar { display: none; }
+  .slg-tab { padding: 8px 14px; border: none; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 400; white-space: nowrap; transition: background 0.2s, color 0.2s; flex-shrink: 0; }
+  .slg-tab.active { background: #fff; color: #667eea; font-weight: 500; border-bottom: 3px solid #764ba2; }
+  .slg-tab:not(.active):hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .slg-body { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 20px; }
+  .slg-panel { display: none; }
+  .slg-panel.active { display: block; }
+  .slg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px; }
+  .slg-section-title { font-size: 16px; font-weight: 500; color: #667eea; margin: 0 0 12px; }
+  .slg-desc { color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .slg-guideline { background: var(--color-background-secondary); border-left: 3px solid #667eea; border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-guideline strong { color: #764ba2; }
+  .slg-mistake { background: var(--color-background-danger); border-left: 3px solid var(--color-border-danger); border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-danger); }
+  .slg-mistake strong { color: var(--color-text-danger); }
+  .slg-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-check-icon { color: #667eea; flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .slg-tip { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip4 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; margin-bottom: 14px; }
+  .slg-example { background: #f9f5e1; border-left: 3px solid #f5a623; border-radius: 0; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; color: #744210; }
+  ul.slg-ul { margin: 8px 0 0 18px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+  ul.slg-ul li { margin-bottom: 2px; }
+  .slg-sub-label { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 6px; }
+  .slg-cat-pill { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-mono); font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); margin-bottom: 14px; }
+  .slg-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .slg-spec { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); }
+  .slg-spec .label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .slg-spec .val { font-weight: 500; font-size: 14px; }
+</style>
+
+<div class="slg-wrap">
+  <div class="slg-header">
+    <p class="slg-header-title">&#128214; Seller's Listing Guide</p>
+    <p class="slg-header-sub">Master the art of creating compelling product listings that convert</p>
+    <div class="slg-tabs" id="tabs">
+      <button class="slg-tab active" data-tab="overview">Overview</button>
+      <button class="slg-tab" data-tab="listing">Listing Guidelines</button>
+      <button class="slg-tab" data-tab="images">Image Requirements</button>
+      <button class="slg-tab" data-tab="description">Description Tips</button>
+      <button class="slg-tab" data-tab="pricing">Pricing &amp; Stock</button>
+      <button class="slg-tab" data-tab="mistakes">Common Mistakes</button>
+    </div>
+  </div>
+
+  <div class="slg-body">
+
+    <!-- OVERVIEW -->
+    <div class="slg-panel active" id="overview">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127919; Welcome to the Automobile Parts &amp; Accessories Listing Guide</p>
+        <p class="slg-desc">Creating accurate and detailed product listings is critical when selling auto parts and accessories online. Fitment errors and missing specifications are the top causes of returns. This guide walks you through everything you need to list confidently and convert buyers.</p>
+        <div class="slg-tip4">Pro tip: A correct fitment listing with part numbers and clear installation details dramatically reduces returns and builds long-term buyer trust!</div>
+        <p class="slg-desc" style="margin-bottom:8px;margin-top:14px;">In this guide, you'll learn about:</p>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Listing guidelines:</strong> Make, model, year range, OEM , part numbers, and fitment</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Image requirements:</strong> Multi-angle shots, mounting close-ups, packaging, and fitment diagrams</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Description tips:</strong> Compatibility, part numbers, installation notes, and warranty details</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Common mistakes:</strong> Pitfalls to avoid and how to fix them</span></div>
+      </div>
+    </div>
+
+    <!-- LISTING GUIDELINES -->
+    <div class="slg-panel" id="listing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127991; Listing Guidelines</p>
+        <p class="slg-desc">Auto parts buyers are highly specific — they need the exact right part for their vehicle. Accurate fitment and part number information is non-negotiable.</p>
+        <p class="slg-sub-label">Category structure example:</p>
+        <span class="slg-cat-pill">automobile &gt; parts &gt; brakes &gt; brake_pads</span>
+        <div class="slg-guideline"><strong>&#10003; Specify make, model, year range &amp; fitment</strong>
+          <p style="margin-top:6px;color:var(--color-text-secondary);">Always list every compatible vehicle: Make (Toyota), Model (Camry), Year Range (2018–2023), Engine type (2.5L 4-cyl), and Trim level (LE, SE, XSE) where applicable.</p>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Include OEM  
+          <ul class="slg-ul">
+            <li>State clearly whether the part is OEM (Original Equipment Manufacturer) </li>
+            <li>List your part number and any cross-reference OEM part numbers</li>
+
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; State material, weight, installation &amp; tools required</strong>
+          <ul class="slg-ul">
+            <li>Material composition (e.g., semi-metallic, ceramic, aluminium alloy, carbon fibre)</li>
+            <li>Part weight and dimensions (important for shipping and fitment verification)</li>
+            <li>Installation difficulty: DIY-friendly, professional install recommended, or dealer-only</li>
+            <li>Tools required (e.g., torque wrench, jack stands, caliper tool)</li>
+          </ul>
+        </div>
+        <div class="slg-tip">Consistency is key! Always use the same fitment format across listings — "2018–2023 Toyota Camry 2.5L" not "Camry 18–23" — so buyers and search engines can find your parts reliably.</div>
+      </div>
+    </div>
+
+    <!-- IMAGE REQUIREMENTS -->
+    <div class="slg-panel" id="images">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128247; Image Requirements</p>
+        <p class="slg-desc">Clear, high-resolution images help buyers verify they have the right part before purchasing — reducing fitment-related returns significantly.</p>
+        <div class="slg-guideline"><strong>&#10003; Essential shots to include</strong>
+          <ul class="slg-ul">
+            <li><strong>Multiple angles:</strong> Front, back, side, and top views of the part</li>
+            <li><strong>Mounting point close-ups:</strong> Detailed shots of bolt holes, brackets, and connectors</li>
+            <li><strong>Packaging shot:</strong> Show the box, label, and any included hardware</li>
+            <li><strong>Installed shot:</strong> Part fitted on the vehicle or a reference vehicle where possible</li>
+            <li><strong>Fitment diagrams:</strong> Technical diagram or chart showing fitment and dimensions</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Technical specifications</strong>
+          <div class="slg-row">
+            <div class="slg-spec"><div class="label">Min resolution</div><div class="val">600 × 600 px</div></div>
+            <div class="slg-spec"><div class="label">Max resolution</div><div class="val">5000 × 5000 px</div></div>
+            <div class="slg-spec"><div class="label">Background</div><div class="val">White / neutral</div></div>
+            <div class="slg-spec"><div class="label">File type</div><div class="val">JPG only</div></div>
+          </div>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Pro tips for better auto parts photos</strong>
+          <ul class="slg-ul">
+            <li>Clean the part before photographing — remove grease, dust, or residue</li>
+            <li>Use a ruler or common object for scale reference</li>
+            <li>Photograph part numbers and labels clearly so buyers can verify compatibility</li>
+            <li>Show any wear indicators, sensors, or special features up close</li>
+            <li>Include a dimensional diagram image with measurements labelled</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">Buyers often zoom in to check part numbers stamped on the component. Make sure your close-up shots are sharp enough to read any markings clearly!</div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION TIPS -->
+    <div class="slg-panel" id="description">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9997; Description Tips</p>
+        <p class="slg-desc">Auto parts buyers are detail-oriented. Lead with compatibility and part numbers, then cover installation, maintenance, and warranty — in that order.</p>
+        <div class="slg-guideline"><strong>&#10003; Structure your description</strong>
+          <ul class="slg-ul">
+            <li><strong>Line 1:</strong> Part name + primary compatibility (one-liner)</li>
+            <li><strong>Lines 2–3:</strong> Part number(s), OEM and brand</li>
+            <li><strong>Lines 4–5:</strong> Full fitment list (make, model, year, engine, trim)</li>
+            <li><strong>Lines 6–7:</strong> Installation difficulty, tools required, and estimated install time</li>
+            <li><strong>Line 8:</strong> Maintenance tips, service intervals, and warranty/certification details</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Highlight key features</strong>
+          <ul class="slg-ul">
+            <li>Material quality and durability advantages over OEM or competitors</li>
+            <li>Performance improvements (e.g., improved stopping distance, heat resistance)</li>
+            <li>Certifications (ISO, TÜV, OE-quality certified, DOT-approved)</li>
+            <li>Included hardware or installation kits</li>
+            <li>Lifetime warranty or extended guarantee details</li>
+          </ul>
+        </div>
+        <div class="slg-example">
+          <strong>Example description:</strong><br><br>
+          "Front Ceramic Brake Pads — Fits 2018–2023 Toyota Camry 2.5L"<br>
+          Part No: BPX-4421 | Cross-ref OEM: 04465-06150 | Brand: Brembo Aftermarket<br>
+          Compatible: 2018–2023 Toyota Camry LE/SE/XSE (2.5L 4-cyl). Also fits 2019–2022 Toyota Avalon (2.5L hybrid).<br>
+          <strong>Installation:</strong> DIY-friendly. Requires basic hand tools. Est. 45 mins per axle.<br>
+          <strong>Features:</strong> Low-dust ceramic compound, includes shims and hardware kit.<br>
+          <strong>Warranty:</strong> 2-year / 24,000-mile limited warranty. DOT approved.
+        </div>
+        <div class="slg-guideline"><strong>&#10003; SEO-friendly writing</strong>
+          <ul class="slg-ul">
+            <li>Include make, model, year, and part number in the title and first line</li>
+            <li>Use terms buyers search for: "OEM replacement", "direct fit", "drop-in install"</li>
+            <li>Mention certification acronyms buyers recognise (DOT, ISO, TÜV, OE-spec)</li>
+            <li>Avoid vague terms like "high quality" — use specific material and performance data</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING & STOCK -->
+    <div class="slg-panel" id="pricing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128176; Pricing &amp; Stock</p>
+        <p class="slg-desc">Auto parts pricing requires careful positioning — OEM parts command a premium, while aftermarket parts compete on value. Accurate stock tracking is critical for serialised components.</p>
+        <div class="slg-guideline"><strong>&#10003; Price clearly — OEM vs aftermarket</strong>
+          <ul class="slg-ul">
+            <li>OEM parts typically price higher — justify with authenticity, exact fit, and dealer-grade quality</li>
+            <li>Aftermarket parts should highlight value: equal or better performance at lower cost</li>
+            <li>Be transparent about pricing tiers if offering multiple quality grades</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Offer installation kits &amp; set lead times</strong>
+          <ul class="slg-ul">
+            <li>Bundle related hardware (bolts, gaskets, clips) as an installation kit at a slight premium</li>
+            <li>For special-order or low-stock parts, clearly display lead times (e.g., "Ships in 5–7 business days")</li>
+            <li>Offer expedited shipping options for urgent repair scenarios</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Track serial-numbered stock carefully</strong>
+          <ul class="slg-ul">
+            <li>Many auto parts (especially electrical and safety-critical components) have unique serial numbers</li>
+            <li>Track each unit individually to prevent shipping incorrect variants</li>
+            <li>Mark refurbished or remanufactured parts clearly with their remanufacturer and grade</li>
+            <li>Update stock counts immediately after each sale to avoid overselling</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">Safety-critical parts (brakes, airbags, steering) require extra care — never list used safety parts as new, and always disclose any remanufacturing clearly to protect buyers and your seller rating.</div>
+      </div>
+    </div>
+
+    <!-- COMMON MISTAKES -->
+    <div class="slg-panel" id="mistakes">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9888; Common Mistakes to Avoid</p>
+        <p class="slg-desc">Auto parts returns are almost always caused by listing errors. Get these right from the start to protect your reputation and reduce disputes.</p>
+        <div class="slg-mistake"><strong>&#10007; Wrong fitment information</strong><p style="margin-top:6px;">Incorrect or incomplete vehicle compatibility is the #1 cause of auto parts returns. Always verify fitment against official compatibility databases before listing.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing part numbers</strong><p style="margin-top:6px;">Buyers cross-reference part numbers to confirm compatibility. A listing without a part number — yours and the OEM reference — loses buyer confidence immediately.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Unclear condition (new vs used vs remanufactured)</strong><p style="margin-top:6px;">Never leave condition ambiguous. Clearly state: New, Used, Refurbished, or Remanufactured — and include grade or mileage for used parts.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Poor or generic images</strong><p style="margin-top:6px;">Using a generic stock photo instead of the actual part confuses buyers. Always photograph the exact item being sold, including visible markings and hardware.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No installation difficulty rating</strong><p style="margin-top:6px;">Buyers need to know if they can install a part themselves or need a mechanic. Always state DIY, intermediate, or professional install required.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing warranty or certification details</strong><p style="margin-top:6px;">Omitting warranty terms or safety certifications (DOT, TÜV) makes buyers hesitant, especially for safety-critical components. Always include this information.</p></div>
+        <div class="slg-tip3">The #1 reason for auto parts returns? Wrong fitment that wasn't caught before purchase. A complete and verified compatibility list prevents this entirely.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.slg-tab');
+  const panels = document.querySelectorAll('.slg-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>

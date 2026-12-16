@@ -1,0 +1,235 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Seller's listing guide with tabs for overview, listing guidelines, images, descriptions, pricing, and common mistakes</h2>
+
+<style>
+  .slg-wrap { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .slg-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 20px 24px 0; }
+  .slg-header-title { color: #fff; font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .slg-header-sub { color: rgba(255,255,255,0.85); font-size: 13px; margin: 0 0 16px; }
+  .slg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+  .slg-tabs::-webkit-scrollbar { display: none; }
+  .slg-tab { padding: 8px 14px; border: none; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 400; white-space: nowrap; transition: background 0.2s, color 0.2s; flex-shrink: 0; }
+  .slg-tab.active { background: #fff; color: #667eea; font-weight: 500; border-bottom: 3px solid #764ba2; }
+  .slg-tab:not(.active):hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .slg-body { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 20px; }
+  .slg-panel { display: none; }
+  .slg-panel.active { display: block; }
+  .slg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px; }
+  .slg-section-title { font-size: 16px; font-weight: 500; color: #667eea; margin: 0 0 12px; }
+  .slg-desc { color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .slg-guideline { background: var(--color-background-secondary); border-left: 3px solid #667eea; border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-guideline strong { color: #764ba2; }
+  .slg-mistake { background: var(--color-background-danger); border-left: 3px solid var(--color-border-danger); border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-danger); }
+  .slg-mistake strong { color: var(--color-text-danger); }
+  .slg-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-check-icon { color: #667eea; flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .slg-tip { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip4 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; margin-bottom: 14px; }
+  .slg-example { background: #f9f5e1; border-left: 3px solid #f5a623; border-radius: 0; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; color: #744210; }
+  ul.slg-ul { margin: 8px 0 0 18px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+  ul.slg-ul li { margin-bottom: 2px; }
+  .slg-sub-label { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 6px; }
+  .slg-cat-pill { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-mono); font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); margin-bottom: 14px; }
+  .slg-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .slg-spec { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); }
+  .slg-spec .label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .slg-spec .val { font-weight: 500; font-size: 14px; }
+</style>
+
+<div class="slg-wrap">
+  <div class="slg-header">
+    <p class="slg-header-title">&#128214; Seller's Listing Guide</p>
+    <p class="slg-header-sub">Master the art of creating compelling product listings that convert</p>
+    <div class="slg-tabs" id="tabs">
+      <button class="slg-tab active" data-tab="overview">Overview</button>
+      <button class="slg-tab" data-tab="listing">Listing Guidelines</button>
+      <button class="slg-tab" data-tab="images">Image Requirements</button>
+      <button class="slg-tab" data-tab="description">Description Tips</button>
+      <button class="slg-tab" data-tab="pricing">Pricing &amp; Stock</button>
+      <button class="slg-tab" data-tab="mistakes">Common Mistakes</button>
+    </div>
+  </div>
+
+  <div class="slg-body">
+
+    <!-- OVERVIEW -->
+    <div class="slg-panel active" id="overview">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127919; Welcome to the Cosmetics Listing Guide</p>
+        <p class="slg-desc">Creating trustworthy and visually compelling listings is everything in cosmetics. Buyers make decisions based on shade accuracy, ingredients, and skin suitability — so your listings need to be precise, transparent, and beautifully presented. This guide covers everything you need to list cosmetics with confidence.</p>
+        <div class="slg-tip4">Pro tip: Color-accurate photos and complete ingredient lists are the two biggest trust signals for cosmetics buyers. Get these right first!</div>
+        <p class="slg-desc" style="margin-bottom:8px;margin-top:14px;">In this guide, you'll learn about:</p>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Listing guidelines:</strong> Brand, shade names/numbers, ingredients, skin-type suitability, and batch codes</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Image requirements:</strong> Packaging shots, skin swatches, texture close-ups, and ingredient labels</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Description tips:</strong> Benefits, ingredients, how-to-use, allergy notes, and shade guidance</span></div>
+
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Common mistakes:</strong> Pitfalls to avoid and how to fix them</span></div>
+      </div>
+    </div>
+
+    <!-- LISTING GUIDELINES -->
+    <div class="slg-panel" id="listing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127991; Listing Guidelines</p>
+        <p class="slg-desc">Cosmetics buyers rely on detailed, accurate listing information to choose products safe for their skin type and matching their exact shade. Incomplete listings lead to returns and negative reviews.</p>
+        <p class="slg-sub-label">Category structure example:</p>
+        <span class="slg-cat-pill">cosmetics &gt; skin_care
+        <div class="slg-guideline"><strong>&#10003; List brand, shade names &amp; numbers</strong>
+          <p style="margin-top:6px;color:var(--color-text-secondary);">Always include the full brand name, exact shade name (e.g., "Warm Sand"), and the official shade number or code (e.g., N20, 120W). Both name and number together help buyers match across retailers.</p>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Include full ingredients &amp; skin-type suitability</strong>
+          <ul class="slg-ul">
+            <li>List the complete INCI ingredient list as it appears on the packaging</li>
+            <li>Highlight key active ingredients prominently (e.g., Hyaluronic Acid, SPF 30, Niacinamide)</li>
+            <li>State skin-type suitability clearly: Oily, Dry, Combination, Sensitive, or All Skin Types</li>
+            <li>Flag if the product is fragrance-free, paraben-free, vegan, or cruelty-free</li>
+          </ul>
+        </div>
+
+          </ul>
+        </div>
+        <div class="slg-tip">Consistency is key! Always use the exact shade names from the brand — never paraphrase. "Soft Beige 02" is not the same as "Light Beige" to a buyer matching their existing collection.</div>
+      </div>
+    </div>
+
+    <!-- IMAGE REQUIREMENTS -->
+    <div class="slg-panel" id="images">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128247; Image Requirements</p>
+        <p class="slg-desc">For cosmetics, image quality and color accuracy are everything. Buyers are choosing shades and textures they cannot test in person — your photos must do that job for them.</p>
+        <div class="slg-guideline"><strong>&#10003; Essential shots to include</strong>
+          <ul class="slg-ul">
+            <li><strong>Product in packaging:</strong> Full product shot showing the packaging and label clearly</li>
+            <li><strong>Swatches on neutral skin tones:</strong> Show the shade swatched on at least one neutral skin tone for accurate colour reference</li>
+            <li><strong>Texture close-ups:</strong> Macro shot of product texture — finish, shimmer, matte, gloss, etc.</li>
+            <li><strong>Ingredient label:</strong> Clear, readable photograph of the ingredient and batch code label</li>
+            <li><strong>Application shot:</strong> Product applied on face or relevant area where possible</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Technical specifications</strong>
+          <div class="slg-row">
+            <div class="slg-spec"><div class="label">Min resolution</div><div class="val">600 × 600 px</div></div>
+            <div class="slg-spec"><div class="label">Max resolution</div><div class="val">5000 × 5000 px</div></div>
+            <div class="slg-spec"><div class="label">Background</div><div class="val">White / neutral</div></div>
+            <div class="slg-spec"><div class="label">File type</div><div class="val">JPG only</div></div>
+          </div>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Pro tips for better cosmetics photos</strong>
+          <ul class="slg-ul">
+            <li>Use natural daylight or a daylight-balanced studio light (5500K) for true-to-life colour</li>
+            <li>Avoid warm or cool-tinted lighting — it distorts shade perception significantly</li>
+            <li>Photograph swatches on a clean, neutral background or directly on skin</li>
+            <li>Capture shimmer or glitter products from multiple lighting angles to show dimension</li>
+            <li>Ensure ingredient label photos are sharp enough to read every line without zooming</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">Inaccurate shade photography is the #1 reason cosmetics buyers leave negative reviews. Always calibrate your camera's white balance before shooting and compare the swatch photo to the real product on screen.</div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION TIPS -->
+    <div class="slg-panel" id="description">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9997; Description Tips</p>
+        <p class="slg-desc">A great cosmetics description tells buyers exactly what the product does, who it's for, how to use it, and what to watch out for. Lead with benefits, then support with ingredients and guidance.</p>
+        <div class="slg-guideline"><strong>&#10003; Structure your description</strong>
+          <ul class="slg-ul">
+            <li><strong>Line 1:</strong> Product name + hero benefit (one-liner)</li>
+            <li><strong>Lines 2–3:</strong> Key ingredients and their skin benefits</li>
+            <li><strong>Lines 4–5:</strong> How-to-use instructions and application tips</li>
+            <li><strong>Lines 6–7:</strong> Safety/allergy notes, skin-type suitability, and fragrance status</li>
+            <li><strong>Line 8:</strong> Shade guidance and complementary product suggestions</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Highlight key features</strong>
+          <ul class="slg-ul">
+            <li>Coverage level (sheer, medium, buildable, full)</li>
+            <li>Finish type (matte, satin, dewy, luminous, natural)</li>
+            <li>Longevity claims (12-hour wear, transfer-proof, waterproof)</li>
+            <li>Special certifications (dermatologist-tested, hypoallergenic, non-comedogenic)</li>
+            <li>Ethical credentials (vegan, cruelty-free, clean beauty, sustainably sourced)</li>
+          </ul>
+        </div>
+        <div class="slg-example">
+          <strong>Example description:</strong><br><br>
+          "Hydrating Liquid Foundation — 24H Wear, SPF 30 | Shade: Warm Sand N20"<br>
+          Infused with Hyaluronic Acid and Vitamin E for all-day moisture and a natural satin finish. Buildable from medium to full coverage without looking heavy or cakey.<br>
+          <strong>How to use:</strong> Apply with a brush or damp sponge. Blend outward from the centre of the face. Set with loose powder for extended wear.<br>
+          <strong>Skin type:</strong> All skin types, including sensitive. Fragrance-free, non-comedogenic.<br>
+          <strong>Shade note:</strong> N20 suits light to light-medium neutral-warm undertones. Pairs beautifully with Warm Sand Contour 02 and Setting Spray.<br>
+          <strong>Allergy note:</strong> Contains nut-derived ingredients. Full INCI list on label.
+        </div>
+        <div class="slg-guideline"><strong>&#10003; SEO-friendly writing</strong>
+          <ul class="slg-ul">
+            <li>Include shade name, number, coverage, and finish in the title and first line</li>
+            <li>Use terms buyers search for: "non-comedogenic", "cruelty-free", "dewy finish", "buildable coverage"</li>
+            <li>Suggest complementary products naturally within the description to encourage cross-selling</li>
+            <li>Never overstate efficacy — avoid claims like "erases wrinkles" or "cures acne" unless clinically proven</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING & STOCK -->
+    <div class="slg-panel" id="pricing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128176; Pricing &amp; Stock</p>
+        <p class="slg-desc">Cosmetics stock management is uniquely time-sensitive due to expiry dates and batch traceability. Transparent pricing and accurate availability build buyer confidence in a crowded market.</p>
+        <div class="slg-guideline"><strong>&#10003; Track batches &amp; expiry dates</strong>
+          <ul class="slg-ul">
+            <li>Record the batch code and expiry date for every unit received into stock</li>
+            <li>Apply FEFO (First Expired, First Out) — always ship the earliest-expiring stock first</li>
+            <li>Set automatic low-stock alerts before batches approach expiry to avoid unsellable inventory</li>
+            <li>Never list or ship cosmetics past their expiry date or PAO (Period After Opening)</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Offer multipacks &amp; sample sizes</strong>
+          <ul class="slg-ul">
+            <li>Bundle bestselling shades as multipacks (e.g., "Lip Liner 3-Pack — Nudes Collection")</li>
+            <li>Offer mini or sample sizes for first-time buyers hesitant to commit to a full size</li>
+            <li>Create shade-range bundles to help buyers complete a look in one purchase</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Display promotions &amp; avoid efficacy overclaims</strong>
+          <ul class="slg-ul">
+            <li>Display promotions clearly (e.g., "Buy 2 Get 1 Free") with start and end dates</li>
+            <li>Stick to substantiated claims — only use "clinically proven" if you have supporting data</li>
+            <li>Avoid superlatives like "best", "miracle", or "instant cure" — they undermine trust</li>
+            <li>Ensure promotional pricing still respects minimum advertised price (MAP) policies</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">Selling expired cosmetics — even accidentally — can result in buyer disputes, platform penalties, and health complaints. A robust batch-tracking system is not optional; it's essential.</div>
+      </div>
+    </div>
+
+    <!-- COMMON MISTAKES -->
+    <div class="slg-panel" id="mistakes">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9888; Common Mistakes to Avoid</p>
+        <p class="slg-desc">Cosmetics listings live or die on trust. These are the most common errors that lead to returns, disputes, and lost repeat buyers — avoid them from day one.</p>
+        <div class="slg-mistake"><strong>&#10007; Inaccurate shade photos</strong><p style="margin-top:6px;">Colour-shifted or poorly lit swatch photos are the top cause of cosmetics returns. Always shoot swatches under neutral daylight-balanced lighting and compare on screen before publishing.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing ingredient or allergen information</strong><p style="margin-top:6px;">Omitting ingredients or key allergens (nuts, gluten, fragrances) is not just a listing error — it can be a health and safety issue. Always include the full INCI list and flag common allergens.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No expiry or batch code information</strong><p style="margin-top:6px;">Buyers have a right to know product freshness. Missing expiry dates or batch codes signals low quality or potential shelf returns. Always include this information clearly.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Vague or incorrect skin-type guidance</strong><p style="margin-top:6px;">Saying "suitable for all" when the product contains known irritants for sensitive skin leads to complaints. Be specific and honest about who the product is and isn't suitable for.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Overstating efficacy claims</strong><p style="margin-top:6px;">Claims like "removes wrinkles in 7 days" without clinical backing mislead buyers and may violate advertising regulations. Stick to honest, substantiated benefit statements.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No complementary product suggestions</strong><p style="margin-top:6px;">Cosmetics buyers love complete looks. Missing cross-sell suggestions leaves revenue on the table — always link to complementary products (primer, setting spray, brush) in the description.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Listing without usage instructions</strong><p style="margin-top:6px;">Buyers unfamiliar with a product category need clear how-to-use guidance. Missing instructions increase misuse, dissatisfaction, and returns — even when the product is excellent.</p></div>
+        <div class="slg-tip3">The #1 reason for cosmetics returns? Shade mismatch between the listing photo and the actual product. Invest in colour-accurate photography — it's the single highest-return improvement you can make.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.slg-tab');
+  const panels = document.querySelectorAll('.slg-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>

@@ -1,0 +1,246 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Seller's listing guide with tabs for overview, listing guidelines, images, descriptions, pricing, and common mistakes</h2>
+
+<style>
+  .slg-wrap { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .slg-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 20px 24px 0; }
+  .slg-header-title { color: #fff; font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .slg-header-sub { color: rgba(255,255,255,0.85); font-size: 13px; margin: 0 0 16px; }
+  .slg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+  .slg-tabs::-webkit-scrollbar { display: none; }
+  .slg-tab { padding: 8px 14px; border: none; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 400; white-space: nowrap; transition: background 0.2s, color 0.2s; flex-shrink: 0; }
+  .slg-tab.active { background: #fff; color: #667eea; font-weight: 500; border-bottom: 3px solid #764ba2; }
+  .slg-tab:not(.active):hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .slg-body { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 20px; }
+  .slg-panel { display: none; }
+  .slg-panel.active { display: block; }
+  .slg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px; }
+  .slg-section-title { font-size: 16px; font-weight: 500; color: #667eea; margin: 0 0 12px; }
+  .slg-desc { color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .slg-guideline { background: var(--color-background-secondary); border-left: 3px solid #667eea; border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-guideline strong { color: #764ba2; }
+  .slg-mistake { background: var(--color-background-danger); border-left: 3px solid var(--color-border-danger); border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-danger); }
+  .slg-mistake strong { color: var(--color-text-danger); }
+  .slg-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-check-icon { color: #667eea; flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .slg-tip { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip4 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; margin-bottom: 14px; }
+  .slg-example { background: #f9f5e1; border-left: 3px solid #f5a623; border-radius: 0; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; color: #744210; }
+  ul.slg-ul { margin: 8px 0 0 18px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+  ul.slg-ul li { margin-bottom: 2px; }
+  .slg-sub-label { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 6px; }
+  .slg-cat-pill { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-mono); font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); margin-bottom: 14px; }
+  .slg-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .slg-spec { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); }
+  .slg-spec .label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .slg-spec .val { font-weight: 500; font-size: 14px; }
+</style>
+
+<div class="slg-wrap">
+  <div class="slg-header">
+    <p class="slg-header-title">&#128214; Seller's Listing Guide</p>
+    <p class="slg-header-sub">Master the art of creating compelling product listings that convert</p>
+    <div class="slg-tabs" id="tabs">
+      <button class="slg-tab active" data-tab="overview">Overview</button>
+      <button class="slg-tab" data-tab="listing">Listing Guidelines</button>
+      <button class="slg-tab" data-tab="images">Image Requirements</button>
+      <button class="slg-tab" data-tab="description">Description Tips</button>
+      <button class="slg-tab" data-tab="pricing">Pricing &amp; Stock</button>
+      <button class="slg-tab" data-tab="mistakes">Common Mistakes</button>
+    </div>
+  </div>
+
+  <div class="slg-body">
+
+    <!-- OVERVIEW -->
+    <div class="slg-panel active" id="overview">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127919; Welcome to the Jewelry &amp; Watches Listing Guide</p>
+        <p class="slg-desc">Jewelry and watches are high-trust, high-value purchases. Buyers scrutinise every detail — metal purity, gemstone authenticity, dimensions, certifications — before committing. This guide helps you build listings that inspire confidence, reduce disputes, and convert serious buyers.</p>
+        <div class="slg-tip4">Pro tip: Macro photography of hallmarks and gemstones, paired with certification details, are the two most powerful trust signals for jewelry and watch buyers. Get these right first!</div>
+        <p class="slg-desc" style="margin-bottom:8px;margin-top:14px;">In this guide, you'll learn about:</p>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Listing guidelines:</strong> Metal purity, gemstone details, dimensions, clasp type, weight, and sizing</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Image requirements:</strong> Macro gemstone shots, hallmark close-ups, styled shots, and packaging</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Description tips:</strong> Metal and stone details, care instructions, certifications, and return policy</span></div>
+  
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Common mistakes:</strong> Pitfalls to avoid and how to fix them</span></div>
+      </div>
+    </div>
+
+    <!-- LISTING GUIDELINES -->
+    <div class="slg-panel" id="listing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127991; Listing Guidelines</p>
+        <p class="slg-desc">Jewelry and watch buyers expect precision. Every material, measurement, and specification must be accurate — vague or incomplete details are the fastest way to lose a high-value sale.</p>
+        <p class="slg-sub-label">Category structure example:</p>
+        <span class="slg-cat-pill">jewelry &gt; watches &gt; gents_watches </span>
+        <div class="slg-guideline"><strong>&#10003; State metal, purity, gemstone type &amp; carat</strong>
+          <ul class="slg-ul">
+            <li>Metal type and purity: e.g., 18K Yellow Gold, 925 Sterling Silver, Platinum 950</li>
+            <li>Gemstone type, origin, and grading: e.g., Natural Diamond, 0.75ct, VS1 clarity, G colour</li>
+            <li>Stone setting type: Prong, Bezel, Pavé, Channel, Tension</li>
+            <li>For watches: movement type (automatic, quartz, manual), case material, crystal type (sapphire, mineral)</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Include dimensions, clasp type &amp; warranty</strong>
+          <ul class="slg-ul">
+            <li>Pendant/charm dimensions in mm (height × width × depth)</li>
+            <li>Chain or strap length and width in mm; adjustable range if applicable</li>
+            <li>Clasp or buckle type: Lobster, Spring Ring, Box Clasp, Deployant, Push-Button</li>
+            <li>Warranty duration and coverage: e.g., "2-year manufacturer warranty on movement"</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Provide weight &amp; sizing information</strong>
+          <ul class="slg-ul">
+            <li>Total item weight in grams; metal weight separately if set with stones</li>
+            <li>Ring sizes: state available sizes and the sizing standard used (US, UK, EU)</li>
+            <li>Watch case diameter and lug-to-lug measurement in mm</li>
+            <li>Strap length (short/long band measurements) and lug width in mm</li>
+          </ul>
+        </div>
+        <div class="slg-tip">Consistency is key! Always use the same metal purity format across all listings — "18K Gold" not "18ct" or "750 gold" interchangeably — so buyers can search and compare your listings reliably.</div>
+      </div>
+    </div>
+
+    <!-- IMAGE REQUIREMENTS -->
+    <div class="slg-panel" id="images">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128247; Image Requirements</p>
+        <p class="slg-desc">For jewelry and watches, photography must do the work of letting a buyer examine the piece in person. True-color lighting, macro detail, and styled shots are all essential.</p>
+        <div class="slg-guideline"><strong>&#10003; Essential shots to include</strong>
+          <ul class="slg-ul">
+            <li><strong>Macro gemstone shots:</strong> Close-up of stones showing cut, clarity, and sparkle</li>
+            <li><strong>Clasp &amp; mechanism close-up:</strong> Detailed shot of the clasp, buckle, or watch crown</li>
+            <li><strong>Hallmark shot:</strong> Clear, sharp photo of metal purity stamps and maker's marks</li>
+            <li><strong>Model / styled shot:</strong> Item worn or styled to show scale and how it looks in use</li>
+            <li><strong>Packaging shot:</strong> Box, pouch, certificate, and any included accessories laid out</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Technical specifications</strong>
+          <div class="slg-row">
+            <div class="slg-spec"><div class="label">Min resolution</div><div class="val">600 × 600 px</div></div>
+            <div class="slg-spec"><div class="label">Max resolution</div><div class="val">5000 × 5000 px</div></div>
+            <div class="slg-spec"><div class="label">Background</div><div class="val">White / neutral</div></div>
+            <div class="slg-spec"><div class="label">File type</div><div class="val">JPG only</div></div>
+          </div>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Pro tips for better jewelry &amp; watch photos</strong>
+          <ul class="slg-ul">
+            <li>Use a macro lens or ring light for sharp, detailed gemstone and hallmark shots</li>
+            <li>Shoot under true-color (5500K daylight-balanced) lighting to avoid warm or cool colour casts</li>
+            <li>Use a velvet or neutral prop stand to elevate and display the piece naturally</li>
+            <li>For watches, always set the time to 10:10 — the industry standard for dial visibility</li>
+            <li>Clean the piece thoroughly before shooting — fingerprints and dust are magnified at macro scale</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">The hallmark photo is one of the most important shots for high-value jewelry — buyers zoom in to verify metal purity stamps before purchasing. Make it razor-sharp and well-lit.</div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION TIPS -->
+    <div class="slg-panel" id="description">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9997; Description Tips</p>
+        <p class="slg-desc">A compelling jewelry or watch description leads with the most important credentials — metal and stone — then guides the buyer through care, certifications, and policy. Every detail builds confidence.</p>
+        <div class="slg-guideline"><strong>&#10003; Structure your description</strong>
+          <ul class="slg-ul">
+            <li><strong>Line 1:</strong> Piece name + hero material and stone detail (one-liner)</li>
+            <li><strong>Lines 2–3:</strong> Full metal specification and gemstone grading details</li>
+            <li><strong>Lines 4–5:</strong> Dimensions, weight, sizing, and clasp or movement details</li>
+            <li><strong>Lines 6–7:</strong> Care instructions, hypoallergenic properties, and certifications</li>
+            <li><strong>Line 8:</strong> Warranty, return policy, and what's included in the box</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Highlight key features</strong>
+          <ul class="slg-ul">
+            <li>Hypoallergenic properties: nickel-free, surgical-grade, platinum-plated</li>
+            <li>Gemstone certifications: GIA, IGI, or AGS grading report number</li>
+            <li>Watch certifications: COSC chronometer rating, water resistance (ATM/metres)</li>
+            <li>Ethical sourcing: conflict-free diamonds, recycled gold, lab-grown stones</li>
+            <li>Gift-ready packaging: box, pouch, certificate of authenticity, cleaning cloth</li>
+          </ul>
+        </div>
+        <div class="slg-example">
+          <strong>Example description:</strong><br><br>
+          "Solitaire Diamond Engagement Ring — 0.75ct Round Brilliant, 18K White Gold"<br>
+          Crafted in 18K White Gold (stamped 750). Centre stone: 0.75ct Natural Round Brilliant Diamond, G colour, VS1 clarity, GIA Certified (Report No. 1234567890). 4-prong classic setting.<br>
+          <strong>Dimensions:</strong> Band width 2.2mm. Total weight 3.8g. Available in US sizes 4–9 (free resizing within 30 days).<br>
+          <strong>Care:</strong> Clean with mild soap and warm water. Avoid harsh chemicals and ultrasonic cleaners. Nickel-free — safe for sensitive skin.<br>
+          <strong>Includes:</strong> GIA certificate, luxury ring box, cleaning cloth, and polishing pouch.<br>
+          <strong>Warranty:</strong> 1-year manufacturer warranty. 30-day returns accepted in original condition.
+        </div>
+        <div class="slg-guideline"><strong>&#10003; SEO-friendly writing</strong>
+          <ul class="slg-ul">
+            <li>Include metal type, purity, stone name, carat, and cut in the title and opening line</li>
+            <li>Use terms buyers search for: "GIA certified", "conflict-free", "hallmarked", "hypoallergenic"</li>
+            <li>Mention certification report numbers — they build immediate credibility with serious buyers</li>
+            <li>Avoid vague terms like "luxurious" or "premium" — use specific grading and material data instead</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING & STOCK -->
+    <div class="slg-panel" id="pricing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128176; Pricing &amp; Stock</p>
+        <p class="slg-desc">High-value jewelry and watches demand exceptional care in pricing, shipping, and stock management. Certification transparency and insured delivery are not optional — they are expected by serious buyers.</p>
+        <div class="slg-guideline"><strong>&#10003; Show certification details prominently</strong>
+          <ul class="slg-ul">
+            <li>Display gemstone grading certificates (GIA, IGI, AGS) with report numbers in the listing</li>
+            <li>For watches, show serial numbers, movement certifications (COSC), and service history if applicable</li>
+            <li>Include a certificate of authenticity (COA) photo as one of your listing images</li>
+            <li>State clearly if a piece is hallmarked and which assay office or standard applies</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Offer insured shipping for high-value items</strong>
+          <ul class="slg-ul">
+            <li>Always offer fully insured, tracked shipping for items above a set value threshold</li>
+            <li>State the shipping carrier, insurance coverage amount, and estimated delivery window</li>
+            <li>Use discreet, unmarked packaging — branded boxes inside neutral outer packaging</li>
+            <li>Require signature on delivery for items above your high-value threshold</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Track serial numbers &amp; limited-edition counts</strong>
+          <ul class="slg-ul">
+            <li>Record and track the unique serial number of every watch and high-value jewelry piece</li>
+            <li>For limited-edition pieces, state the edition number (e.g., "47 of 200") in the listing</li>
+            <li>Keep a secure log of serial numbers against buyer records for insurance and authentication purposes</li>
+            <li>Update limited-edition stock counts in real time — scarcity is a selling point, but accuracy matters</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">For high-value watches and jewelry, buyers expect insured shipping as standard — not an add-on. Build this into your pricing and state it clearly upfront to eliminate purchase hesitation.</div>
+      </div>
+    </div>
+
+    <!-- COMMON MISTAKES -->
+    <div class="slg-panel" id="mistakes">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9888; Common Mistakes to Avoid</p>
+        <p class="slg-desc">In a high-trust category like jewelry and watches, listing errors don't just cost a sale — they can lead to disputes, chargebacks, and lasting reputational damage. Avoid these from day one.</p>
+        <div class="slg-mistake"><strong>&#10007; Misrepresenting materials</strong><p style="margin-top:6px;">Listing gold-plated items as "gold" or lab-grown stones as "natural" is deceptive and may violate consumer protection laws. Always state metal purity and stone origin with exact accuracy.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Poor or insufficient close-up shots</strong><p style="margin-top:6px;">Low-resolution or blurry macro shots of gemstones and hallmarks destroy buyer confidence. Invest in macro photography — it is the single most important image quality factor for this category.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Unclear or missing sizing information</strong><p style="margin-top:6px;">Listing a ring without stating the size, or a watch without strap dimensions and lug width, leads directly to returns. Always include every sizing detail and the standard used (US, UK, EU).</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing certifications or grading details</strong><p style="margin-top:6px;">Buyers paying a premium for certified stones or movements expect the documentation upfront. Not mentioning a GIA report or COSC rating for a qualified piece is leaving significant trust — and revenue — on the table.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No hypoallergenic disclosure</strong><p style="margin-top:6px;">Many buyers have metal allergies. Failing to disclose nickel content or confirm hypoallergenic properties leads to health complaints and returns. Always state allergy-safe properties or risks clearly.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Vague or missing return policy</strong><p style="margin-top:6px;">High-value purchases require buyer confidence. A missing or ambiguous return policy is a major barrier to conversion. State your policy clearly: returns window, condition requirements, and refund method.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No insured shipping for high-value items</strong><p style="margin-top:6px;">Shipping high-value jewelry or watches without insurance exposes both you and the buyer to significant financial risk. Always use fully insured, tracked, signature-required delivery for valuable items.</p></div>
+        <div class="slg-tip3">The #1 reason high-value jewelry purchases are abandoned? Lack of trust signals — missing certifications, unclear materials, and no hallmark photos. Add these first and watch your conversion rate improve immediately.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.slg-tab');
+  const panels = document.querySelectorAll('.slg-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>

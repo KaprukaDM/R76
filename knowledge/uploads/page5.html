@@ -1,0 +1,243 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Seller's listing guide with tabs for overview, listing guidelines, images, descriptions, pricing, and common mistakes</h2>
+
+<style>
+  .slg-wrap { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .slg-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 20px 24px 0; }
+  .slg-header-title { color: #fff; font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .slg-header-sub { color: rgba(255,255,255,0.85); font-size: 13px; margin: 0 0 16px; }
+  .slg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+  .slg-tabs::-webkit-scrollbar { display: none; }
+  .slg-tab { padding: 8px 14px; border: none; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 400; white-space: nowrap; transition: background 0.2s, color 0.2s; flex-shrink: 0; }
+  .slg-tab.active { background: #fff; color: #667eea; font-weight: 500; border-bottom: 3px solid #764ba2; }
+  .slg-tab:not(.active):hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .slg-body { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 20px; }
+  .slg-panel { display: none; }
+  .slg-panel.active { display: block; }
+  .slg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px; }
+  .slg-section-title { font-size: 16px; font-weight: 500; color: #667eea; margin: 0 0 12px; }
+  .slg-desc { color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .slg-guideline { background: var(--color-background-secondary); border-left: 3px solid #667eea; border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-guideline strong { color: #764ba2; }
+  .slg-mistake { background: var(--color-background-danger); border-left: 3px solid var(--color-border-danger); border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-danger); }
+  .slg-mistake strong { color: var(--color-text-danger); }
+  .slg-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-check-icon { color: #667eea; flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .slg-tip { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip4 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; margin-bottom: 14px; }
+  .slg-example { background: #f9f5e1; border-left: 3px solid #f5a623; border-radius: 0; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; color: #744210; }
+  ul.slg-ul { margin: 8px 0 0 18px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+  ul.slg-ul li { margin-bottom: 2px; }
+  .slg-sub-label { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 6px; }
+  .slg-cat-pill { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-mono); font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); margin-bottom: 14px; }
+  .slg-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .slg-spec { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); }
+  .slg-spec .label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .slg-spec .val { font-weight: 500; font-size: 14px; }
+</style>
+
+<div class="slg-wrap">
+  <div class="slg-header">
+    <p class="slg-header-title">&#128214; Seller's Listing Guide</p>
+    <p class="slg-header-sub">Master the art of creating compelling product listings that convert</p>
+    <div class="slg-tabs" id="tabs">
+      <button class="slg-tab active" data-tab="overview">Overview</button>
+      <button class="slg-tab" data-tab="listing">Listing Guidelines</button>
+      <button class="slg-tab" data-tab="images">Image Requirements</button>
+      <button class="slg-tab" data-tab="description">Description Tips</button>
+      <button class="slg-tab" data-tab="pricing">Pricing &amp; Stock</button>
+      <button class="slg-tab" data-tab="mistakes">Common Mistakes</button>
+    </div>
+  </div>
+
+  <div class="slg-body">
+
+    <!-- OVERVIEW -->
+    <div class="slg-panel active" id="overview">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127919; Welcome to the chocolates , Grocery &amp; Vegetables Listing Guide</p>
+        <p class="slg-desc">Grocery and vegetable listings carry unique responsibilities — buyers trust you with what they eat. Accurate nutritional information, honest allergen disclosure, freshness transparency, and true-color photography are the foundations of a listing that converts and retains buyers in this category.</p>
+        <div class="slg-tip4">Pro tip: Clear allergen disclosure and accurate expiry or harvest dates are the two most critical trust signals for grocery buyers. These must always be correct and up to date!</div>
+        <p class="slg-desc" style="margin-bottom:8px;margin-top:14px;">In this guide, you'll learn about:</p>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Listing guidelines:</strong> Brand, weight, ingredients, nutritional facts, storage, expiry, and country of origin</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Image requirements:</strong> Front/back packaging, nutrition label, fresh produce texture, and true-color accuracy</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Description tips:</strong> Allergens, serving suggestions, dietary tags, shelf life, and storage tips</span></div>
+   
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Common mistakes:</strong> Pitfalls to avoid and how to fix them</span></div>
+      </div>
+    </div>
+
+    <!-- LISTING GUIDELINES -->
+    <div class="slg-panel" id="listing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127991; Listing Guidelines</p>
+        <p class="slg-desc">Grocery buyers make health and dietary decisions based on your listing. Every detail — from nutritional facts to storage instructions — must be complete, accurate, and easy to find.</p>
+        <p class="slg-sub-label">Category structure example:</p>
+        <span class="slg-cat-pill">grocery &gt; snacks_and_sweets &gt; product name</span>
+        <div class="slg-guideline"><strong>&#10003; Include brand, weight/volume, ingredients &amp; nutritional facts</strong>
+          <ul class="slg-ul">
+            <li>Full brand name and product variant (e.g., "Organic", "Reduced Salt", "Extra Virgin")</li>
+            <li>Net weight or volume as it appears on packaging (e.g., 500g, 1L, 6 × 250ml)</li>
+            <li>Complete ingredient list in descending order of weight, as per food labelling regulations</li>
+            <li>Full nutritional facts panel: energy (kcal/kJ), fat, saturated fat, carbohydrates, sugars, protein, salt — per 100g and per serving</li>
+          </ul>
+      
+        
+          <ul class="slg-ul">
+         
+            <li>Country of origin or farm/region of origin for fresh produce (e.g., "Grown in Sri Lanka")</li>
+            <li>Storage instructions before and after opening (e.g., "Store below 4°C. Once opened, consume within 3 days")</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Include storage instructions &amp; certifications</strong>
+          <ul class="slg-ul">
+            <li>Specify storage conditions: ambient, refrigerated, or frozen</li>
+            <li>Include any relevant certifications: Organic, Fair Trade, Non-GMO, Halal, Kosher, FSSAI</li>
+            <li>State clearly if the product contains or is produced in a facility that handles common allergens</li>
+          </ul>
+        </div>
+        <div class="slg-tip">Consistency is key! Always use the same weight format across all listings — "500g" not "0.5kg" or "500 grams" — so buyers can search, compare, and calculate unit prices reliably.</div>
+      </div>
+    </div>
+
+    <!-- IMAGE REQUIREMENTS -->
+    <div class="slg-panel" id="images">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128247; Image Requirements</p>
+        <p class="slg-desc">For grocery and produce, your images must convey freshness, quality, and accurate colour. Over-edited photos that misrepresent the product are one of the most common causes of buyer disappointment in this category.</p>
+        <div class="slg-guideline"><strong>&#10003; Essential shots to include</strong>
+          <ul class="slg-ul">
+            <li><strong>Product front:</strong> Full, clear shot of the front of packaging or the fresh produce item</li>
+            <li><strong>Product back / nutrition label:</strong> Sharp, fully readable photo of the nutrition facts and ingredient panel</li>
+            <li><strong>Packaging close-up:</strong> Detail shot showing certifications, batch code, and any key claims (e.g., "Organic", "No Added Sugar")</li>
+            <li><strong>Fresh produce texture:</strong> Close-up showing freshness, colour, and surface quality for unpackaged items</li>
+            <li><strong>Serving suggestion:</strong> Styled shot showing the product prepared or plated (optional but increases appeal)</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Technical specifications</strong>
+          <div class="slg-row">
+            <div class="slg-spec"><div class="label">Min resolution</div><div class="val">600 × 600 px</div></div>
+            <div class="slg-spec"><div class="label">Max resolution</div><div class="val">5000 × 5000 px</div></div>
+            <div class="slg-spec"><div class="label">Background</div><div class="val">White / neutral</div></div>
+            <div class="slg-spec"><div class="label">File type</div><div class="val">JPG only</div></div>
+          </div>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Pro tips for better grocery &amp; produce photos</strong>
+          <ul class="slg-ul">
+            <li>Use natural daylight or a 5500K daylight-balanced light for true-to-life colour reproduction</li>
+            <li>Never over-saturate or artificially brighten produce photos — buyers feel misled when reality doesn't match</li>
+            <li>For nutrition label shots, ensure every line of text is legible without zooming — use a flat lay with no shadows</li>
+            <li>For fresh produce, shoot the item at its freshest — same day as harvest or delivery where possible</li>
+            <li>Include a scale reference (e.g., a hand or common object) for loose produce to convey actual size</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">The nutrition label photo is non-negotiable for grocery buyers with dietary needs or allergies. It must be completely legible — blurry or partially cropped label shots are a major barrier to purchase.</div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION TIPS -->
+    <div class="slg-panel" id="description">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9997; Description Tips</p>
+        <p class="slg-desc">A strong grocery description prioritises safety and transparency first — allergens and dietary information — then builds appetite appeal with serving suggestions and storage guidance.</p>
+        <div class="slg-guideline"><strong>&#10003; Structure your description</strong>
+          <ul class="slg-ul">
+            <li><strong>Line 1:</strong> Product name + hero quality claim or key benefit (one-liner)</li>
+            <li><strong>Lines 2–3:</strong> Allergen disclosure and dietary tags (vegan, gluten-free, halal, etc.)</li>
+            <li><strong>Lines 4–5:</strong> Serving suggestions and usage ideas</li>
+            <li><strong>Lines 6–7:</strong> Shelf life, storage instructions before and after opening</li>
+            <li><strong>Line 8:</strong> Origin, certifications, and any quality or sourcing credentials</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Feature allergens &amp; dietary tags prominently</strong>
+          <ul class="slg-ul">
+            <li>List all 14 major allergens clearly and in bold where present (e.g., <strong>Contains: Gluten, Milk, Soy</strong>)</li>
+            <li>State "may contain" warnings for cross-contamination risks honestly</li>
+            <li>Display dietary tags clearly: Vegan &#x1F33F;, Vegetarian, Gluten-Free, Dairy-Free, Nut-Free, Halal, Kosher, Organic</li>
+            <li>Never omit allergen information — it is a legal and safety requirement in most markets</li>
+          </ul>
+        </div>
+        <div class="slg-example">
+          <strong>Example description:</strong><br><br>
+          "Organic Baby Spinach — Fresh, Tender Leaves | Harvested Daily"<br>
+          100% organically grown baby spinach leaves, harvested fresh and packed same-day for maximum nutrient retention. Rich in iron, vitamin K, and folate.<br>
+          <strong>Allergens:</strong> None. Suitable for Vegan &#x1F33F;, Gluten-Free, and Dairy-Free diets.<br>
+          <strong>Serving suggestions:</strong> Perfect for salads, smoothies, stir-fries, pasta, and wraps. Use raw or lightly wilted.<br>
+          <strong>Storage:</strong> Refrigerate at 2–4°C. Best consumed within 3 days of delivery. Do not freeze.<br>
+          <strong>Origin:</strong> Grown in Nuwara Eliya, Sri Lanka. Certified Organic (SL-ORG-001).
+        </div>
+        <div class="slg-guideline"><strong>&#10003; SEO-friendly writing</strong>
+          <ul class="slg-ul">
+            <li>Include dietary tags, certifications, and origin keywords naturally in your description</li>
+            <li>Use terms buyers search for: "gluten-free", "no added sugar", "cold-pressed", "farm fresh", "non-GMO"</li>
+            <li>Mention shelf life and storage explicitly — buyers buying online need reassurance about freshness</li>
+            <li>Avoid vague claims like "healthy" or "natural" without substantiation — use specific nutritional or certification data</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICING & STOCK -->
+    <div class="slg-panel" id="pricing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128176; Pricing &amp; Stock</p>
+        <p class="slg-desc">Grocery and produce pricing must be transparent and comparable. Perishable stock demands disciplined rotation, real-time availability updates, and dynamic pricing strategies to minimise waste and maximise freshness.</p>
+        <div class="slg-guideline"><strong>&#10003; Show unit price per 100g/ml</strong>
+          <ul class="slg-ul">
+            <li>Always display the unit price per 100g or 100ml alongside the total price for easy comparison</li>
+            <li>For bulk or multipack items, show per-unit and per-100g pricing clearly</li>
+            <li>Clearly distinguish between price per piece and price per kg for loose produce</li>
+            <li>Include any applicable taxes or levies in the displayed price to avoid checkout surprises</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Manage perishable stock with FIFO</strong>
+          <ul class="slg-ul">
+            <li>Apply FIFO (First In, First Out) strictly — always fulfil orders from the oldest stock first</li>
+            <li>Set minimum shelf-life thresholds for dispatch (e.g., never ship with less than 5 days remaining)</li>
+            <li>Remove or pause listings automatically when stock approaches its minimum shelf-life threshold</li>
+            <li>For fresh produce, update availability daily based on actual harvest and delivery volumes</li>
+          </ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Use dynamic pricing &amp; real-time stock updates</strong>
+          <ul class="slg-ul">
+            <li>Adjust prices dynamically based on seasonal availability, harvest yields, and market rates</li>
+            <li>Use real-time stock updates to prevent overselling perishable items — especially during peak demand</li>
+            <li>Offer bundle pricing (e.g., "Buy 3 for the price of 2") to move high-volume perishable stock efficiently</li>
+            <li>Clearly communicate any price changes due to seasonal availability or supply fluctuations</li>
+          </ul>
+        </div>
+        <div class="slg-tip3">Selling grocery items that arrive past their best-before date — even by one day — results in immediate trust loss and often a negative review. Your dispatch threshold must guarantee buyers receive products with meaningful remaining shelf life.</div>
+      </div>
+    </div>
+
+    <!-- COMMON MISTAKES -->
+    <div class="slg-panel" id="mistakes">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9888; Common Mistakes to Avoid</p>
+        <p class="slg-desc">Grocery listing errors carry higher stakes than most categories — they affect buyer health and safety. These are the most common mistakes that lead to returns, disputes, and serious complaints.</p>
+        <div class="slg-mistake"><strong>&#10007; Missing expiry or best-before date</strong><p style="margin-top:6px;">Omitting expiry information is a legal requirement breach in most markets and an immediate trust-breaker for buyers. Always state the best-before or use-by date and update listings when new batches arrive.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Undisclosed allergens</strong><p style="margin-top:6px;">Failing to list allergens — or burying them in fine print — is not just a listing error, it is a serious health and safety risk. Always list all major allergens prominently and in bold, including "may contain" cross-contamination warnings.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Inaccurate weight or volume</strong><p style="margin-top:6px;">Listing a product as 500g when it weighs 450g is a consumer protection violation. Always verify and state the exact net weight or volume as it appears on the packaging — never estimate.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Poor or over-edited packaging photos</strong><p style="margin-top:6px;">Blurry nutrition labels and artificially saturated produce photos mislead buyers and erode trust. Use accurate, unedited images that represent the product honestly — especially for fresh produce colour and texture.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing storage instructions</strong><p style="margin-top:6px;">Buyers ordering groceries online cannot read the packaging before purchase. Storage instructions — especially for refrigerated or frozen items — must be in the listing itself, not just on the label.</p></div>
+        <div class="slg-mistake"><strong>&#10007; No country of origin or harvest date for fresh produce</strong><p style="margin-top:6px;">Many buyers make purchase decisions based on origin — local, imported, or certified regional. Missing this information reduces buyer confidence and may violate food labelling regulations.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Outdated stock with near-expiry dates</strong><p style="margin-top:6px;">Dispatching grocery items with minimal remaining shelf life — even if technically within date — leads to complaints and returns. Set and enforce a minimum shelf-life dispatch policy for every perishable product.</p></div>
+        <div class="slg-tip3">The #1 reason for grocery listing complaints? Undisclosed allergens and missing expiry information. These are both legal requirements and basic buyer safety obligations — they must always be correct, complete, and prominently displayed.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.slg-tab');
+  const panels = document.querySelectorAll('.slg-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>

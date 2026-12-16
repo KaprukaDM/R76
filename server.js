@@ -63,10 +63,29 @@ const upload = multer({
   }),
   limits: { fileSize: 10 * 1024 * 1024, files: 10 },
   fileFilter: (_req, file, callback) => {
-    const allowed = new Set(['.txt', '.md', '.csv', '.json', '.pdf', '.docx']);
+    const allowed = new Set(['.txt', '.md', '.csv', '.json', '.pdf', '.docx', '.html', '.htm']);
     callback(null, allowed.has(path.extname(file.originalname).toLowerCase()));
   },
 });
+
+function htmlToText(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|noscript|svg|template)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/(p|div|section|article|header|footer|main|aside|nav|h[1-6]|li|tr|table|br)[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(x[\da-f]+|\d+);/gi, (_match, code) => String.fromCodePoint(code.toLowerCase().startsWith('x') ? parseInt(code.slice(1), 16) : Number(code)))
+    .replace(/[ \t]+/g, ' ')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
 
 async function extractFileText(filePath) {
   const extension = path.extname(filePath).toLowerCase();
@@ -74,6 +93,7 @@ async function extractFileText(filePath) {
   const buffer = await fs.readFile(filePath);
   if (extension === '.pdf') return (await pdfParse(buffer)).text;
   if (extension === '.docx') return (await mammoth.extractRawText({ buffer })).value;
+  if (['.html', '.htm'].includes(extension)) return htmlToText(buffer.toString('utf8'));
   return '';
 }
 
@@ -183,7 +203,7 @@ app.get('/api/files', async (_req, res) => {
 
 app.post('/api/files', upload.array('files', 10), (req, res) => {
   const files = (req.files || []).map((file) => ({ name: file.originalname, size: file.size }));
-  if (!files.length) return res.status(400).json({ error: 'Choose a supported TXT, MD, CSV, JSON, PDF, or DOCX file.' });
+  if (!files.length) return res.status(400).json({ error: 'Choose a supported TXT, MD, CSV, JSON, PDF, DOCX, HTML, or HTM file.' });
   res.status(201).json({ files, message: 'Files uploaded. R76 will use them as additional knowledge.' });
 });
 

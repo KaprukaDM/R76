@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Management Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .active-link { @apply bg-blue-700 text-white; }
+        iframe { border: none; width: 100%; height: calc(100vh - 64px); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-normal tracking-normal">
+
+    <div class="flex flex-col md:flex-row">
+        <div class="bg-slate-900 shadow-xl h-16 fixed bottom-0 md:relative md:h-screen z-10 w-full md:w-64">
+            <div class="md:mt-12 md:w-64 md:fixed md:left-0 md:top-0 content-center text-left justify-between">
+                <div class="p-6">
+                    <h1 class="text-white text-xl font-bold uppercase tracking-wider">Vendor Ops</h1>
+                </div>
+                <ul class="list-reset flex flex-row md:flex-col py-0 md:py-3 px-1 md:px-2 text-center md:text-left">
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page1.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-blue-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block">Clothing</span>
+                        </a>
+                    </li>
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page2.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-pink-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block">Electronics</span>
+                        </a>
+                    </li>
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page3.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-purple-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block"> Automobile Parts & Accessories</span>
+                        </a>
+                    </li>
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page4.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-blue-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block"> Jewelry & Watches</span>
+                        </a>
+                    </li>
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page5.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-green-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block">Chocolates,Grocery & Vegetables</span>
+                        </a>
+                    </li>
+                    <li class="mr-3 flex-1">
+                        <a href="javascript:void(0)" onclick="loadPage('page6.html', this)" class="block py-1 md:py-3 pl-1 align-middle text-gray-400 no-underline hover:text-white border-b-2 border-gray-800 hover:border-red-500">
+                            <span class="pb-1 md:pb-0 text-xs md:text-base block md:inline-block">Cosmetics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content flex-1 bg-gray-100 mt-12 md:mt-2 pb-24 md:pb-5">
+            <div class="bg-white pt-3 shadow-md border-b border-gray-200">
+                <div class="rounded-tl-3xl bg-gradient-to-r from-blue-900 to-gray-800 p-4 shadow text-2xl text-white">
+                    <h3 id="dashboard-title" class="font-bold pl-2">Selection View</h3>
+                </div>
+            </div>
+
+            <div id="content-viewport" class="p-4">
+                <iframe id="content-frame" src="about:blank" class="rounded shadow-inner bg-white"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadPage(pageUrl, element) {
+            const frame = document.getElementById('content-frame');
+            const title = document.getElementById('dashboard-title');
+            
+            // Set the iframe source
+            frame.src = pageUrl;
+            
+            // Update Title
+            title.innerText = element.innerText;
+
+            // Simple active state toggle
+            document.querySelectorAll('a').forEach(el => el.classList.remove('text-white', 'border-blue-500'));
+            element.classList.add('text-white', 'border-blue-500');
+        }
+
+        // Load the first page by default
+        window.onload = () => {
+            const firstLink = document.querySelector('ul li a');
+            loadPage('page1.html', firstLink);
+        };
+    </script>
+</body>
+</html>

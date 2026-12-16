@@ -30,7 +30,7 @@ Set `OPENAI_MODEL` in `.env` if you want to use a different model. The default i
 ## Project layout
 
 - `knowledge/partner-central.md` — the English knowledge base created from the supplied transcripts.
-- `knowledge/uploads/` — uploaded TXT, MD, CSV, JSON, PDF, and DOCX files are stored here locally and ignored by Git.
+- `knowledge/uploads/` — uploaded TXT, MD, CSV, JSON, PDF, DOCX, HTML, and HTM files are stored here locally and ignored by Git.
 - `knowledge/uploads/terms-and-conditions.pdf` — the uploaded Kapruka terms and conditions document, tracked with the app so it is available in deployments.
 - `knowledge/uploads/category-contact-list.md` — structured category-to-contact routing extracted from the supplied Partner Central screenshot PDF.
 - `knowledge/uploads/category-contact-list.pdf` — the original category contact list PDF.

@@ -1,0 +1,163 @@
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Seller's listing guide with tabs for overview, listing guidelines, images, descriptions, and common mistakes</h2>
+
+<style>
+  .slg-wrap { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .slg-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 20px 24px 0; }
+  .slg-header-title { color: #fff; font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+  .slg-header-sub { color: rgba(255,255,255,0.85); font-size: 13px; margin: 0 0 16px; }
+  .slg-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 0; scrollbar-width: none; }
+  .slg-tabs::-webkit-scrollbar { display: none; }
+  .slg-tab { padding: 8px 14px; border: none; background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); cursor: pointer; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 400; white-space: nowrap; transition: background 0.2s, color 0.2s; flex-shrink: 0; }
+  .slg-tab.active { background: #fff; color: #667eea; font-weight: 500; border-bottom: 3px solid #764ba2; }
+  .slg-tab:not(.active):hover { background: rgba(255,255,255,0.25); color: #fff; }
+  .slg-body { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-top: none; border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg); padding: 20px; }
+  .slg-panel { display: none; }
+  .slg-panel.active { display: block; }
+  .slg-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 20px; }
+  .slg-section-title { font-size: 16px; font-weight: 500; color: #667eea; margin: 0 0 12px; }
+  .slg-desc { color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; margin: 0 0 16px; }
+  .slg-guideline { background: var(--color-background-secondary); border-left: 3px solid #667eea; border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-guideline strong { color: #764ba2; }
+  .slg-mistake { background: var(--color-background-danger); border-left: 3px solid var(--color-border-danger); border-radius: 0; padding: 12px 16px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; color: var(--color-text-danger); }
+  .slg-mistake strong { color: var(--color-text-danger); }
+  .slg-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: var(--color-text-primary); }
+  .slg-check-icon { color: #667eea; flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .slg-tip { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip3 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; }
+  .slg-tip4 { background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%); color: #fff; padding: 14px 18px; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 400; line-height: 1.6; margin-top: 14px; margin-bottom: 14px; }
+  .slg-example { background: #f9f5e1; border-left: 3px solid #f5a623; border-radius: 0; padding: 14px 16px; margin: 14px 0; font-size: 13px; line-height: 1.7; color: #744210; }
+  ul.slg-ul { margin: 8px 0 0 18px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+  ul.slg-ul li { margin-bottom: 2px; }
+  .slg-sub-label { font-size: 13px; color: var(--color-text-secondary); font-weight: 500; margin-bottom: 6px; }
+  .slg-cat-pill { display: inline-block; background: var(--color-background-info); color: var(--color-text-info); font-family: var(--font-mono); font-size: 12px; padding: 4px 12px; border-radius: var(--border-radius-md); margin-bottom: 14px; }
+  .slg-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .slg-spec { flex: 1; min-width: 120px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 13px; color: var(--color-text-primary); }
+  .slg-spec .label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .slg-spec .val { font-weight: 500; font-size: 14px; }
+</style>
+
+<div class="slg-wrap">
+  <div class="slg-header">
+    <p class="slg-header-title">&#128214; Seller's Listing Guide</p>
+    <p class="slg-header-sub">Master the art of creating compelling product listings that convert</p>
+    <div class="slg-tabs" id="tabs">
+      <button class="slg-tab active" data-tab="overview">Overview</button>
+      <button class="slg-tab" data-tab="listing">Listing Guidelines</button>
+      <button class="slg-tab" data-tab="images">Image Requirements</button>
+      <button class="slg-tab" data-tab="description">Description Tips</button>
+      <button class="slg-tab" data-tab="mistakes">Common Mistakes</button>
+    </div>
+  </div>
+
+  <div class="slg-body">
+
+    <div class="slg-panel active" id="overview">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127919; Welcome to the Clothing Listing Guide</p>
+        <p class="slg-desc">Creating high-quality product listings is essential for selling clothing online. This guide walks you through best practices — from categorization to pricing strategies — helping you create listings that attract buyers and drive conversions.</p>
+        <div class="slg-tip4">Pro tip: A complete listing with all the right details can increase your sales. Take the time to get it right!</div>
+        <p class="slg-desc" style="margin-bottom:8px;margin-top:14px;">In this guide, you'll learn about:</p>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Listing guidelines:</strong> Categories, tags, and structural best practices</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Image requirements:</strong> What photos to include and technical specs</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Description tips:</strong> How to write compelling product descriptions</span></div>
+        <div class="slg-check"><span class="slg-check-icon">&#10003;</span><span><strong>Common mistakes:</strong> Pitfalls to avoid and how to fix them</span></div>
+      </div>
+    </div>
+
+    <div class="slg-panel" id="listing">
+      <div class="slg-card">
+        <p class="slg-section-title">&#127991; Listing Guidelines</p>
+        <p class="slg-desc">Proper categorization and tagging make your listings discoverable and help buyers find exactly what they're looking for.</p>
+        <p class="slg-sub-label">Category structure example:</p>
+        <span class="slg-cat-pill">clothing &gt; mens_clothing &gt; shirts</span>
+        <div class="slg-guideline"><strong>&#10003; Use clear category tags</strong>
+          <p style="margin-top:6px;color:var(--color-text-secondary);">Organize items hierarchically: Gender (Men/Women/Unisex) &gt; Type (Shirts, Pants, Dresses) &gt; Style</p>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Include essential details</strong>
+          <ul class="slg-ul"><li>Complete size chart with measurements</li><li>Fabric composition and weight</li><li>Fit description (slim, regular, oversized, relaxed)</li><li>Care and washing instructions</li></ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; List all variations</strong>
+          <p style="margin-top:6px;color:var(--color-text-secondary);">Create separate SKUs for each color and size combination with accurate stock counts for each variant.</p>
+        </div>
+        <div class="slg-tip">Consistency is key! Use the same terminology across all listings (e.g., always say "Slim Fit" not "Tight" or "Fitted").</div>
+      </div>
+    </div>
+
+    <div class="slg-panel" id="images">
+      <div class="slg-card">
+        <p class="slg-section-title">&#128247; Image Requirements</p>
+        <p class="slg-desc">High-quality images are your best sales tool. Buyers rely on photos to make purchase decisions.</p>
+        <div class="slg-guideline"><strong>&#10003; Essential shots to include</strong>
+          <ul class="slg-ul"><li><strong>Front view:</strong> Full-body shot showing the item from the front</li><li><strong>Back view:</strong> Full-body shot showing design details from behind</li><li><strong>Fabric close-up:</strong> Detailed shot of texture, weave, and quality</li><li><strong>Fit on model/mannequin:</strong> Shows how the item looks when worn</li></ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Technical specifications</strong>
+          <div class="slg-row">
+            <div class="slg-spec"><div class="label">Min resolution</div><div class="val">600 × 600 px</div></div>
+            <div class="slg-spec"><div class="label">Max resolution</div><div class="val">5000 × 5000 px</div></div>
+            <div class="slg-spec"><div class="label">Background</div><div class="val">White / neutral</div></div>
+            <div class="slg-spec"><div class="label">File type</div><div class="val">JPG only</div></div>
+          </div>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Pro tips for better photos</strong>
+          <ul class="slg-ul"><li>Use a white backdrop or lightbox for consistency</li><li>Show multiple angles (side, detail shots)</li><li>Include styling suggestions</li><li>Avoid shadows and harsh direct sunlight</li><li>Use a tripod for stable, consistent shots</li></ul>
+        </div>
+        <div class="slg-tip3">48% of buyers say product photos are the most important factor in their purchase decision. Invest in good photography!</div>
+      </div>
+    </div>
+
+    <div class="slg-panel" id="description">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9997; Description Tips</p>
+        <p class="slg-desc">Your product description is your chance to tell the story and convince buyers. Make every word count.</p>
+        <div class="slg-guideline"><strong>&#10003; Structure your description</strong>
+          <ul class="slg-ul"><li><strong>Line 1:</strong> Style + primary use (one-liner)</li><li><strong>Lines 2–3:</strong> Fabric type, composition, weight</li><li><strong>Lines 4–5:</strong> Fit, measurements, dimensions</li><li><strong>Lines 6–7:</strong> Care instructions and special features</li></ul>
+        </div>
+        <div class="slg-guideline"><strong>&#10003; Highlight unique features</strong>
+          <ul class="slg-ul"><li>Breathable or moisture-wicking properties</li><li>Stretch or elasticated components</li><li>Wrinkle-free or easy-care fabric</li><li>Eco-friendly or sustainable materials</li><li>Special treatments (waterproof, stain-resistant)</li></ul>
+        </div>
+        <div class="slg-example">
+          <strong>Example description:</strong><br><br>
+          "Premium Linen Summer Shirt for Casual Weekends"<br>
+          Made from 100% breathable linen with a smooth, natural texture. Perfect weight for hot weather without feeling heavy. Our relaxed fit ensures comfort throughout the day.<br>
+          <strong>Measurements (M):</strong> Chest 40", Length 28"<br>
+          <strong>Care:</strong> Machine wash cold, hang dry. Lightweight and wrinkle-resistant.<br>
+          <strong>Features:</strong> Hidden buttons, side vents, perfect for layering.
+        </div>
+        <div class="slg-guideline"><strong>&#10003; SEO-friendly writing</strong>
+          <ul class="slg-ul"><li>Include relevant keywords naturally (style, fabric, season)</li><li>Use descriptive adjectives (breathable, durable, comfortable)</li><li>Be specific about measurements and sizing</li><li>Avoid vague terms like "nice" or "good"</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slg-panel" id="mistakes">
+      <div class="slg-card">
+        <p class="slg-section-title">&#9888; Common Mistakes to Avoid</p>
+        <p class="slg-desc">Learn from others' mistakes and ensure your listings are optimized from day one.</p>
+        <div class="slg-mistake"><strong>&#10007; Missing size chart</strong><p style="margin-top:6px;">Always provide detailed measurements in a standard format: Chest, Waist, Hips, Length.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Poor fit information</strong><p style="margin-top:6px;">Don't just say "true to size." Explain if it runs small, runs large, or stretches after washing.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Inconsistent images</strong><p style="margin-top:6px;">Mismatched colors, lighting, and angles across photos confuse buyers. Keep a consistent style.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Unclear return policy</strong><p style="margin-top:6px;">State clearly: "30-day returns," "Final sale," or "Returns accepted in original condition."</p></div>
+        <div class="slg-mistake"><strong>&#10007; Missing care instructions</strong><p style="margin-top:6px;">Include wash temperature, drying method, ironing needs, and any special treatments.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Vague descriptions</strong><p style="margin-top:6px;">Avoid "nice blue shirt." Be specific: "Oxford blue cotton poplin" or "double-stitched for durability."</p></div>
+        <div class="slg-mistake"><strong>&#10007; Overusing promotional language</strong><p style="margin-top:6px;">Too many exclamation marks or ALL CAPS looks unprofessional. Let the product speak for itself.</p></div>
+        <div class="slg-mistake"><strong>&#10007; Poor photo quality</strong><p style="margin-top:6px;">Blurry or poorly lit photos hurt sales. Invest in a tripod and good natural lighting.</p></div>
+        <div class="slg-tip3">The #1 reason for returns? Mismatch between expectations and reality. Detailed, honest descriptions prevent this.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.slg-tab');
+  const panels = document.querySelectorAll('.slg-panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
