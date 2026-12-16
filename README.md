@@ -34,6 +34,7 @@ Set `OPENAI_MODEL` in `.env` if you want to use a different model. The default i
 - `knowledge/uploads/terms-and-conditions.pdf` — the uploaded Kapruka terms and conditions document, tracked with the app so it is available in deployments.
 - `knowledge/uploads/category-contact-list.md` — structured category-to-contact routing extracted from the supplied Partner Central screenshot PDF.
 - `knowledge/uploads/category-contact-list.pdf` — the original category contact list PDF.
+- `knowledge/uploads/partner-central-public-page.md` — public information extracted from the Partner Central landing/login page.
 - `knowledge/training.json` — local question-and-answer corrections created in the Training tab; ignored by Git so training stays local.
 - `knowledge/usage.json` — local token/cost usage history created by the Cost tab; ignored by Git.
 - `server.js` — Express server, grounding instructions, health check, and OpenAI Responses API route.
