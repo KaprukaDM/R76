@@ -55,13 +55,31 @@ function addMessage(role, content, { temporary = false, question = '' } = {}) {
     const label = role === 'user' ? 'You' : 'R76';
     const trainAction = role === 'assistant' && question ? '<button class="train-reply" type="button">Edit & train this reply</button>' : '';
     row.innerHTML = `<div class="message-label">${label}</div><div><div class="message-bubble"></div>${trainAction}</div>`;
-    row.querySelector('.message-bubble').textContent = content;
+    const bubble = row.querySelector('.message-bubble');
+    if (role === 'assistant') renderAssistantContent(bubble, content);
+    else bubble.textContent = content;
     const trainButton = row.querySelector('.train-reply');
     if (trainButton) trainButton.addEventListener('click', () => openTrainingFromReply(question, content));
   }
   messagesEl.appendChild(row);
   messagesEl.scrollTop = messagesEl.scrollHeight;
   return row;
+}
+
+function renderAssistantContent(container, content) {
+  const urlPattern = /(https?:\/\/[^\s)]+)/g;
+  let cursor = 0;
+  for (const match of content.matchAll(urlPattern)) {
+    if (match.index > cursor) container.appendChild(document.createTextNode(content.slice(cursor, match.index)));
+    const link = document.createElement('a');
+    link.href = match[0];
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = match[0];
+    container.appendChild(link);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < content.length) container.appendChild(document.createTextNode(content.slice(cursor)));
 }
 
 function setBusy(busy) {

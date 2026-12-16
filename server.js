@@ -38,6 +38,7 @@ Grounding rules:
 - Treat the knowledge base as the source of truth for this initial version.
 - Never make up a commission rate, payment amount, account status, approval outcome, delivery date, support contact, or UI control.
 - If the question is not answered by the knowledge base, say that R76 does not have that information yet and recommend checking the Partner Central account, email notification, category officer, or Partner Central support as appropriate.
+- If the answer is not in the knowledge base, or the user needs account-specific help, tell them to contact the Kapruka Partner Central WhatsApp hotline: https://web.whatsapp.com/send?phone=94703839839
 - You can clarify or rephrase the knowledge base, but do not claim to access the partner's account.
 - If the user asks about a specific product, order, shipment, payment, or voucher record, explain that R76 cannot see their account data and tell them where to check in Partner Central.
 - Answer in English unless the user specifically requests another language.
@@ -128,6 +129,21 @@ function summarizeUsage(saved) {
 
 function normalizeQuestion(value) {
   return value.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function detectReplyLanguage(message) {
+  if (/[඀-෿]/.test(message)) return 'Sinhala Unicode';
+  const words = new Set(message.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean));
+  const strongSinglishMarkers = ['eka', 'kohomada', 'karanne', 'karanna', 'kiyanna', 'puluwanda', 'puluwan', 'thiyenawada', 'thiyenawa', 'mokakda', 'meka', 'oyata', 'mage', 'ape', 'nadda', 'ganna', 'denna', 'wenne', 'wena'];
+  const markerCount = strongSinglishMarkers.filter((marker) => words.has(marker)).length;
+  if (markerCount >= 1) return 'Singlish (Sinhala written using Latin letters)';
+  return 'English';
+}
+
+function languageInstruction(language) {
+  if (language === 'Sinhala Unicode') return 'Reply in Sinhala Unicode. Do not translate the user into English.';
+  if (language.startsWith('Singlish')) return `MANDATORY: Reply in Singlish using Latin letters, with Sinhala sentence structure and the user's Sinhala-English mix. Do not reply in fully English and do not translate the answer into formal English. Keep Partner Central menu and button labels in English. Example style: "Exchange/refund policy eka mehema: item eka labuna passe dawas 2 athulata request karanna puluwan. Item eka use karala nathuwa original packaging saha accessories samaga thiyenna one."`;
+  return 'Reply in English.';
 }
 
 function getTrainingKnowledge(entries) {
@@ -241,6 +257,7 @@ app.post('/api/chat', async (req, res) => {
   const training = await getTraining();
   const exactTraining = training.find((entry) => normalizeQuestion(entry.question) === normalizeQuestion(cleanMessages.at(-1).content));
   if (exactTraining) return res.json({ reply: exactTraining.answer, trained: true });
+  const replyLanguage = detectReplyLanguage(cleanMessages.at(-1).content);
 
   if (!openai) {
     return res.status(503).json({
@@ -252,7 +269,7 @@ app.post('/api/chat', async (req, res) => {
     const uploadedKnowledge = await getUploadedKnowledge();
     const response = await openai.responses.create({
       model,
-      instructions: `${baseInstructions}${uploadedKnowledge}${getTrainingKnowledge(training)}\n---`,
+      instructions: `${baseInstructions}${uploadedKnowledge}${getTrainingKnowledge(training)}\n---\nCurrent response language requirement: ${languageInstruction(replyLanguage)}`,
       input: cleanMessages,
       store: false,
       max_output_tokens: 320,
