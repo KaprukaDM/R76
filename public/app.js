@@ -36,15 +36,18 @@ function showWelcome() {
     </div>`;
 }
 
-function addMessage(role, content, { temporary = false } = {}) {
+function addMessage(role, content, { temporary = false, question = '' } = {}) {
   const row = document.createElement('div');
   row.className = `message ${role}${temporary ? ' typing' : ''}`;
   if (temporary) {
     row.innerHTML = '<div class="message-label">R76</div><div class="message-bubble"><div class="thinking-wrap"><img src="/assets/r76-rajni-cartoon.png" alt="R76 thinking" /><span class="thinking-copy">R76 is thinking…</span><i></i><i></i><i></i></div></div>';
   } else {
     const label = role === 'user' ? 'You' : 'R76';
-    row.innerHTML = `<div class="message-label">${label}</div><div class="message-bubble"></div>`;
+    const trainAction = role === 'assistant' && question ? '<button class="train-reply" type="button">Edit & train this reply</button>' : '';
+    row.innerHTML = `<div class="message-label">${label}</div><div><div class="message-bubble"></div>${trainAction}</div>`;
     row.querySelector('.message-bubble').textContent = content;
+    const trainButton = row.querySelector('.train-reply');
+    if (trainButton) trainButton.addEventListener('click', () => openTrainingFromReply(question, content));
   }
   messagesEl.appendChild(row);
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -80,7 +83,7 @@ async function sendMessage(content) {
     typing.remove();
     if (!response.ok) throw new Error(data.error || 'Something went wrong.');
     conversation.push({ role: 'assistant', content: data.reply });
-    addMessage('assistant', data.reply);
+    addMessage('assistant', data.reply, { question: text });
   } catch (error) {
     typing.remove();
     addMessage('assistant', `I’m sorry — ${error.message}`);
@@ -131,6 +134,21 @@ viewTabs.forEach((button) => {
     else input.focus();
   });
 });
+
+function openTrainingFromReply(question, answer) {
+  viewTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.view === 'training'));
+  chatView.hidden = true;
+  filesView.hidden = true;
+  trainingView.hidden = false;
+  trainingId.value = '';
+  trainingQuestion.value = question;
+  trainingAnswer.value = answer;
+  trainingStatus.textContent = 'Review this answer, edit it if needed, then save.';
+  cancelTraining.hidden = true;
+  trainingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  trainingAnswer.focus();
+  loadTraining();
+}
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;

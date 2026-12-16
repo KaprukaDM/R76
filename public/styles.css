@@ -106,6 +106,7 @@ h1 { font-size: 22px; letter-spacing: -0.8px; }
 .message-bubble { max-width: min(680px, 84%); padding: 14px 17px; color: #24312f; background: var(--paper); border: 1px solid var(--line); border-radius: 5px 17px 17px 17px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
 .message.user .message-bubble { color: #eff9eb; background: var(--green); border: 0; border-radius: 17px 5px 17px 17px; }
 .message-label { align-self: flex-end; padding-bottom: 5px; color: #a5b0aa; font-size: 10px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
+.train-reply { margin: 6px 0 0 3px; padding: 4px 7px; color: var(--green); background: transparent; border: 1px solid transparent; border-radius: 6px; font-size: 10px; }.train-reply:hover { background: #eaf2e9; border-color: #d7e4d8; }
 .typing .message-bubble { display: flex; gap: 4px; align-items: center; padding: 18px; }
 .typing i { width: 5px; height: 5px; background: #8da19a; border-radius: 50%; animation: blink 1s infinite; }
 .typing i:nth-child(2) { animation-delay: .15s; }.typing i:nth-child(3) { animation-delay: .3s; }
