@@ -134,7 +134,7 @@ function normalizeQuestion(value) {
 function detectReplyLanguage(message) {
   if (/[඀-෿]/.test(message)) return 'Sinhala Unicode';
   const words = new Set(message.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean));
-  const strongSinglishMarkers = ['eka', 'kohomada', 'karanne', 'karanna', 'kiyanna', 'puluwanda', 'puluwan', 'thiyenawada', 'thiyenawa', 'mokakda', 'meka', 'oyata', 'mage', 'ape', 'nadda', 'ganna', 'denna', 'wenne', 'wena'];
+  const strongSinglishMarkers = ['eka', 'kohomada', 'kohamada', 'kohomadha', 'kohamadha', 'karanne', 'karanna', 'kiyanna', 'puluwanda', 'puluwan', 'thiyenawada', 'thiyenawa', 'mokakda', 'meka', 'oyata', 'mage', 'ape', 'nadda', 'ganna', 'denna', 'wenne', 'wena'];
   const markerCount = strongSinglishMarkers.filter((marker) => words.has(marker)).length;
   if (markerCount >= 1) return 'Singlish (Sinhala written using Latin letters)';
   return 'English';
@@ -142,7 +142,7 @@ function detectReplyLanguage(message) {
 
 function languageInstruction(language) {
   if (language === 'Sinhala Unicode') return 'Reply in Sinhala Unicode. Do not translate the user into English.';
-  if (language.startsWith('Singlish')) return `MANDATORY: Reply in Singlish using Latin letters, with Sinhala sentence structure and the user's Sinhala-English mix. Do not reply in fully English and do not translate the answer into formal English. Keep Partner Central menu and button labels in English. Example style: "Exchange/refund policy eka mehema: item eka labuna passe dawas 2 athulata request karanna puluwan. Item eka use karala nathuwa original packaging saha accessories samaga thiyenna one."`;
+  if (language.startsWith('Singlish')) return `MANDATORY: Reply in Singlish using Latin letters, with Sinhala sentence structure and the user's Sinhala-English mix. Do not reply in fully English, even when the knowledge document is English. Do not translate the answer into formal English. Keep Partner Central menu and button labels in English. Example style: "Exchange process eka mehema: item eka labuna passe dawas 2 athulata request karanna puluwan. Item eka use karala nathuwa original packaging saha accessories samaga thiyenna one."`;
   return 'Reply in English.';
 }
 
