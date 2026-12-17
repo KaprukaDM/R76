@@ -8,6 +8,7 @@ const suggestionButtons = document.querySelectorAll('[data-prompt]');
 const viewTabs = document.querySelectorAll('.view-tab');
 const chatView = document.querySelector('#chat-view');
 const historyView = document.querySelector('#history-view');
+const adminView = document.querySelector('#admin-view');
 const filesView = document.querySelector('#files-view');
 const trainingView = document.querySelector('#training-view');
 const costView = document.querySelector('#cost-view');
@@ -36,14 +37,27 @@ const inputTokens = document.querySelector('#input-tokens');
 const cachedInputTokens = document.querySelector('#cached-input-tokens');
 const outputTokens = document.querySelector('#output-tokens');
 const costRate = document.querySelector('#cost-rate');
+const dailyCostList = document.querySelector('#daily-cost-list');
+const costDailyCount = document.querySelector('#cost-daily-count');
 const costRecentCount = document.querySelector('#cost-recent-count');
 const costList = document.querySelector('#cost-list');
+const adminForm = document.querySelector('#admin-form');
+const adminKey = document.querySelector('#admin-key');
+const adminStatus = document.querySelector('#admin-status');
+const adminChatList = document.querySelector('#admin-chat-list');
+const adminChatCount = document.querySelector('#admin-chat-count');
 const chatFileInput = document.querySelector('#chat-file-input');
 const chatUploadStatus = document.querySelector('#chat-upload-status');
 
 const historyStorageKey = 'r76-chat-history-v1';
+const sessionStorageKey = 'r76-session-id';
 let conversation = [];
 let currentChatId = null;
+let clientSessionId = localStorage.getItem(sessionStorageKey);
+if (!clientSessionId) {
+  clientSessionId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  localStorage.setItem(sessionStorageKey, clientSessionId);
+}
 
 function getChatHistory() {
   try {
@@ -118,6 +132,7 @@ function renderHistory(history = getChatHistory()) {
       viewTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.view === 'chat'));
       chatView.hidden = false;
       historyView.hidden = true;
+      adminView.hidden = true;
       filesView.hidden = true;
       trainingView.hidden = true;
       costView.hidden = true;
@@ -206,7 +221,7 @@ async function sendMessage(content) {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: conversation }),
+      body: JSON.stringify({ messages: conversation, sessionId: clientSessionId }),
     });
     const data = await response.json();
     typing.remove();
@@ -265,16 +280,19 @@ suggestionButtons.forEach((button) => {
 viewTabs.forEach((button) => {
   button.addEventListener('click', () => {
     const isHistory = button.dataset.view === 'history';
+    const isAdmin = button.dataset.view === 'admin';
     const isFiles = button.dataset.view === 'files';
     const isTraining = button.dataset.view === 'training';
     const isCost = button.dataset.view === 'cost';
     viewTabs.forEach((tab) => tab.classList.toggle('active', tab === button));
-    chatView.hidden = isHistory || isFiles || isTraining || isCost;
+    chatView.hidden = isHistory || isAdmin || isFiles || isTraining || isCost;
     historyView.hidden = !isHistory;
+    adminView.hidden = !isAdmin;
     filesView.hidden = !isFiles;
     trainingView.hidden = !isTraining;
     costView.hidden = !isCost;
     if (isHistory) renderHistory();
+    else if (isAdmin) adminKey.focus();
     else if (isFiles) loadFiles();
     else if (isTraining) loadTraining();
     else if (isCost) loadCosts();
@@ -286,6 +304,7 @@ function openTrainingFromReply(question, answer) {
   viewTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.view === 'training'));
   chatView.hidden = true;
   filesView.hidden = true;
+  adminView.hidden = true;
   trainingView.hidden = false;
   trainingId.value = '';
   trainingQuestion.value = question;
@@ -440,6 +459,11 @@ function renderCosts(data) {
   cachedInputTokens.textContent = Number(totals.cachedInputTokens || 0).toLocaleString();
   outputTokens.textContent = Number(totals.outputTokens || 0).toLocaleString();
   costRate.textContent = `Configured rates: $${Number(data.rates?.inputPerMillion || 0).toFixed(2)} input · $${Number(data.rates?.cachedInputPerMillion || 0).toFixed(2)} cached · $${Number(data.rates?.outputPerMillion || 0).toFixed(2)} output per 1M tokens`;
+  const daily = data.daily || [];
+  costDailyCount.textContent = `${daily.length} day${daily.length === 1 ? '' : 's'}`;
+  dailyCostList.innerHTML = daily.length
+    ? daily.map((item) => `<div class="cost-row"><div><strong>${escapeHtml(item.date)}</strong><small>${Number(item.requests || 0).toLocaleString()} requests · ${Number(item.inputTokens || 0).toLocaleString()} input · ${Number(item.outputTokens || 0).toLocaleString()} output</small></div><b>${formatUsd(item.estimatedCostUsd)}</b></div>`).join('')
+    : '<div class="empty-files">No daily usage recorded yet.</div>';
   const recent = data.recent || [];
   costRecentCount.textContent = `${recent.length} recent request${recent.length === 1 ? '' : 's'}`;
   if (!recent.length) {
@@ -448,6 +472,39 @@ function renderCosts(data) {
   }
   costList.innerHTML = recent.map((item) => `<div class="cost-row"><div><strong>${new Date(item.createdAt).toLocaleString()}</strong><small>${Number(item.inputTokens || 0).toLocaleString()} input · ${Number(item.outputTokens || 0).toLocaleString()} output tokens</small></div><b>${formatUsd(item.estimatedCostUsd)}</b></div>`).join('');
 }
+
+function renderAdminChats(chats) {
+  adminChatCount.textContent = `${chats.length} chat${chats.length === 1 ? '' : 's'}`;
+  if (!chats.length) {
+    adminChatList.innerHTML = '<div class="empty-files">No server chats have been recorded yet.</div>';
+    return;
+  }
+  adminChatList.innerHTML = chats.map((chat) => `<article class="admin-chat-row"><div class="admin-chat-meta">${new Date(chat.createdAt).toLocaleString()} · Session ${escapeHtml(chat.sessionId)}</div><div class="admin-chat-user"><strong>User</strong><span>${escapeHtml(chat.userMessage)}</span></div><div class="admin-chat-reply"><strong>R76</strong><span>${escapeHtml(chat.reply)}</span></div></article>`).join('');
+}
+
+async function loadAdminChats() {
+  const key = adminKey.value.trim();
+  if (!key) {
+    adminStatus.textContent = 'Enter the admin dashboard key.';
+    return;
+  }
+  adminStatus.textContent = 'Loading protected chats…';
+  try {
+    const response = await fetch('/api/admin/chats?limit=500', { headers: { Authorization: `Bearer ${key}` } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load chats.');
+    adminStatus.textContent = 'Protected chat log loaded.';
+    renderAdminChats(data.chats || []);
+  } catch (error) {
+    adminStatus.textContent = error.message;
+    adminChatList.innerHTML = '<div class="empty-files">Chats are not available with this key.</div>';
+  }
+}
+
+adminForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  await loadAdminChats();
+});
 
 async function loadCosts() {
   try {

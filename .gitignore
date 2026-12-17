@@ -21,3 +21,5 @@ knowledge/uploads/*
 !knowledge/uploads/sitemap-category-sub-sub.xml
 knowledge/training.json
 knowledge/usage.json
+knowledge/chat-log.json
+!knowledge/uploads/category-path-overrides.md

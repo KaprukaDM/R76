@@ -36,12 +36,15 @@ Set `OPENAI_MODEL` in `.env` if you want to use a different model. The default i
 - `knowledge/uploads/category-contact-list.pdf` — the original category contact list PDF.
 - `knowledge/uploads/partner-central-public-page.md` — public information extracted from the Partner Central landing/login page.
 - `knowledge/uploads/sitemap-category-root.xml`, `sitemap-category-sub.xml`, and `sitemap-category-sub-sub.xml` — public Kapruka category sitemap sources.
+- `knowledge/uploads/category-path-overrides.md` — owner-supplied exact category path for dog food.
 - `knowledge/training.json` — local question-and-answer corrections created in the Training tab; ignored by Git so training stays local.
 - `knowledge/usage.json` — local token/cost usage history created by the Cost tab; ignored by Git.
 - `server.js` — Express server, grounding instructions, health check, and OpenAI Responses API route.
 - `public/` — the R76 browser test interface.
 
 Use the **Files** tab in the frontend to add more partner documents. Uploaded text is extracted on the server and included as additional knowledge for the next chat request. The initial version does not access live Partner Central records. It answers from the supplied and uploaded knowledge and tells the user when a question is outside that scope.
+
+Set `ADMIN_DASHBOARD_KEY` in the server environment to enable the protected **Chats** tab. Chat logs and daily usage are stored locally in ignored files; production deployments should use persistent storage for long-term retention.
 
 Use the **Training** tab to save a question and the exact answer R76 should use. An exact repeat of a trained question returns the saved answer directly; related questions receive the saved examples as human-approved guidance for the model.
 

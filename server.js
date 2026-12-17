@@ -18,6 +18,7 @@ const uploadsDir = path.join(__dirname, 'knowledge', 'uploads');
 const imageNotesDir = path.join(uploadsDir, 'image-notes');
 const trainingPath = path.join(__dirname, 'knowledge', 'training.json');
 const usagePath = path.join(__dirname, 'knowledge', 'usage.json');
+const chatLogPath = path.join(__dirname, 'knowledge', 'chat-log.json');
 const categoryContactsPath = path.join(uploadsDir, 'category-contact-list.md');
 const inputCostPerMillion = Number(process.env.OPENAI_INPUT_COST_PER_MILLION || 0.40);
 const cachedInputCostPerMillion = Number(process.env.OPENAI_CACHED_INPUT_COST_PER_MILLION || 0.10);
@@ -68,6 +69,10 @@ const categoryAliases = {
   Giftset: ['giftset', 'gift set', 'gift sets'],
 };
 
+const categoryPathOverrides = [
+  { aliases: ['dog food'], path: 'Pet > Food And Treats > Dogs' },
+];
+
 const baseInstructions = `You are R76, the English support chatbot for Kapruka Partner Central.
 
 Your job is to help Kapruka partners understand the Partner Central workflows in the knowledge base below. Be clear, calm, and practical. Preserve product names, menu names, and button labels in bold when useful.
@@ -99,6 +104,7 @@ Grounding rules:
 - Never make up a commission rate, payment amount, account status, approval outcome, delivery date, support contact, or UI control.
 - If the question is not answered by the knowledge base, say that R76 does not have that information yet and recommend checking the Partner Central account, email notification, category officer, or Partner Central support as appropriate.
 - For product-category questions, use the category sitemap files when possible. Give the complete path as Main category > Subcategory > Sub-subcategory when the product is specific enough to identify it. If only the main category is clear, give only the main category and do not guess a deeper path.
+- Apply the trusted category path overrides in the knowledge base when an exact product match exists. For dog food, answer exactly: Pet > Food And Treats > Dogs.
 - For broad, non-account-specific questions, you may use reliable general knowledge to explain concepts or common ecommerce terms. Clearly label it as general guidance when it is not sourced from Kapruka documents.
 - Never use general knowledge to invent or override Kapruka-specific fees, policies, category rules, payment schedules, approval timelines, contacts, or account information. For those, use the supplied Kapruka sources or the hotline fallback.
 - If the answer is not in the knowledge base, or the user needs account-specific help, tell them to contact the Kapruka Partner Central WhatsApp hotline: https://web.whatsapp.com/send?phone=94703839839
@@ -206,6 +212,57 @@ async function recordUsage(usage) {
   saved.requests.push(usage);
   saved.requests = saved.requests.slice(-1000);
   await fs.writeFile(usagePath, JSON.stringify(saved, null, 2), 'utf8');
+}
+
+async function getChatLog() {
+  try {
+    const saved = JSON.parse(await fs.readFile(chatLogPath, 'utf8'));
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function recordChatExchange({ sessionId, userMessage, reply }) {
+  try {
+    const log = await getChatLog();
+    log.push({ id: randomUUID(), sessionId, createdAt: new Date().toISOString(), userMessage, reply });
+    log.splice(0, Math.max(0, log.length - 2000));
+    await fs.writeFile(chatLogPath, JSON.stringify(log, null, 2), 'utf8');
+  } catch (error) {
+    console.warn('Could not record chat exchange:', error.message);
+  }
+}
+
+function usageDay(createdAt) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(createdAt));
+}
+
+function summarizeDailyUsage(requests) {
+  const days = new Map();
+  for (const item of requests) {
+    const day = usageDay(item.createdAt);
+    const current = days.get(day) || { date: day, requests: 0, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, estimatedCostUsd: 0 };
+    current.requests += 1;
+    current.inputTokens += item.inputTokens || 0;
+    current.cachedInputTokens += item.cachedInputTokens || 0;
+    current.outputTokens += item.outputTokens || 0;
+    current.estimatedCostUsd += item.estimatedCostUsd || 0;
+    days.set(day, current);
+  }
+  return [...days.values()].sort((a, b) => b.date.localeCompare(a.date)).map((item) => ({ ...item, estimatedCostUsd: Number(item.estimatedCostUsd.toFixed(8)) }));
+}
+
+function findCategoryPathOverride(message) {
+  const normalized = message.toLowerCase();
+  return categoryPathOverrides.find((item) => item.aliases.some((alias) => normalized.includes(alias))) || null;
+}
+
+function categoryPathReply(pathValue, language) {
+  if (language.startsWith('Singlish')) return `Category path eka: ${pathValue}.`;
+  if (language === 'Sinhala Unicode') return `කාණ්ඩ මාර්ගය: ${pathValue}.`;
+  return `Category path: ${pathValue}.`;
 }
 
 async function analyzeImageUpload(file) {
@@ -409,8 +466,19 @@ app.get('/api/costs', async (_req, res) => {
     model,
     rates: { inputPerMillion: inputCostPerMillion, cachedInputPerMillion: cachedInputCostPerMillion, outputPerMillion: outputCostPerMillion },
     totals: summarizeUsage(saved),
+    daily: summarizeDailyUsage(saved.requests),
     recent: saved.requests.slice(-20).reverse(),
   });
+});
+
+app.get('/api/admin/chats', async (req, res) => {
+  const configuredAdminKey = process.env.ADMIN_DASHBOARD_KEY;
+  if (!configuredAdminKey) return res.status(503).json({ error: 'Admin dashboard is not configured. Set ADMIN_DASHBOARD_KEY on the server.' });
+  const authorization = req.get('authorization') || '';
+  if (authorization !== `Bearer ${configuredAdminKey}`) return res.status(401).json({ error: 'Admin dashboard key is invalid.' });
+  const limit = Math.min(Math.max(Number(req.query.limit) || 200, 1), 1000);
+  const chats = await getChatLog();
+  res.json({ chats: chats.slice(-limit).reverse() });
 });
 
 app.post('/api/training', async (req, res) => {
@@ -449,6 +517,7 @@ app.delete('/api/training/:id', async (req, res) => {
 
 app.post('/api/chat', async (req, res) => {
   const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const sessionId = typeof req.body?.sessionId === 'string' && req.body.sessionId.trim() ? req.body.sessionId.trim().slice(0, 120) : randomUUID();
   const cleanMessages = messages
     .filter((message) => message && ['user', 'assistant'].includes(message.role) && typeof message.content === 'string')
     .map((message) => ({ role: message.role, content: message.content.trim().slice(0, 6000) }))
@@ -459,18 +528,33 @@ app.post('/api/chat', async (req, res) => {
     return res.status(400).json({ error: 'Send a user message to start the conversation.' });
   }
 
+  const latestUserMessage = cleanMessages.at(-1).content;
   const training = await getTraining();
-  const exactTraining = training.find((entry) => normalizeQuestion(entry.question) === normalizeQuestion(cleanMessages.at(-1).content));
-  if (exactTraining) return res.json({ reply: exactTraining.answer, trained: true });
-  const replyLanguage = detectReplyLanguage(cleanMessages.at(-1).content);
+  const exactTraining = training.find((entry) => normalizeQuestion(entry.question) === normalizeQuestion(latestUserMessage));
+  if (exactTraining) {
+    await recordChatExchange({ sessionId, userMessage: latestUserMessage, reply: exactTraining.answer });
+    return res.json({ reply: exactTraining.answer, trained: true });
+  }
+  const replyLanguage = detectReplyLanguage(latestUserMessage);
 
-  if (isCategoryContactRequest(cleanMessages.at(-1).content)) {
+  const pathOverride = findCategoryPathOverride(latestUserMessage);
+  if (pathOverride) {
+    const reply = categoryPathReply(pathOverride.path, replyLanguage);
+    await recordChatExchange({ sessionId, userMessage: latestUserMessage, reply });
+    return res.json({ reply, categoryPath: pathOverride.path });
+  }
+
+  if (isCategoryContactRequest(latestUserMessage)) {
     const matchedCategories = findCategoriesInMessages(cleanMessages);
     if (matchedCategories.length === 1) {
-      return res.json({ reply: categoryContactReply(matchedCategories[0], replyLanguage, isPhoneNumberRequest(cleanMessages.at(-1).content)), routedCategory: matchedCategories[0].category });
+      const reply = categoryContactReply(matchedCategories[0], replyLanguage, isPhoneNumberRequest(latestUserMessage));
+      await recordChatExchange({ sessionId, userMessage: latestUserMessage, reply });
+      return res.json({ reply, routedCategory: matchedCategories[0].category });
     }
     if (matchedCategories.length !== 1) {
-      return res.json({ reply: categoryClarificationReply(replyLanguage), needsCategory: true });
+      const reply = categoryClarificationReply(replyLanguage);
+      await recordChatExchange({ sessionId, userMessage: latestUserMessage, reply });
+      return res.json({ reply, needsCategory: true });
     }
   }
 
@@ -507,7 +591,8 @@ app.post('/api/chat', async (req, res) => {
     });
 
     const generatedReply = response.output_text || 'I could not generate a response. Please try again.';
-    const reply = isPhoneNumberRequest(cleanMessages.at(-1).content) ? generatedReply : hideUnrequestedCategoryPhones(generatedReply);
+    const reply = isPhoneNumberRequest(latestUserMessage) ? generatedReply : hideUnrequestedCategoryPhones(generatedReply);
+    await recordChatExchange({ sessionId, userMessage: latestUserMessage, reply });
     res.json({ reply, usage: { inputTokens, cachedInputTokens, outputTokens, estimatedCostUsd } });
   } catch (error) {
     console.error('OpenAI request failed:', { status: error?.status, code: error?.code, requestId: error?.request_id });

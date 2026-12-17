@@ -54,6 +54,7 @@
           <nav class="view-tabs" aria-label="R76 views">
             <button class="view-tab active" data-view="chat" type="button">Chat</button>
             <button class="view-tab" data-view="history" type="button">History <span id="history-count">0</span></button>
+            <button class="view-tab" data-view="admin" type="button">Chats</button>
             <button class="view-tab" data-view="files" type="button">Files <span id="file-count">0</span></button>
             <button class="view-tab" data-view="training" type="button">Training <span id="training-count">0</span></button>
             <button class="view-tab" data-view="cost" type="button">Cost</button>
@@ -110,6 +111,23 @@
           <div id="history-list" class="history-list"></div>
         </section>
 
+        <section id="admin-view" class="view-panel admin-view" hidden>
+          <div class="admin-heading">
+            <div>
+              <p class="welcome-kicker">Protected analytics</p>
+              <h3>Everyone’s chats.</h3>
+              <p>View server-recorded conversations with an admin key. Keep this area private because chat messages may contain customer information.</p>
+            </div>
+          </div>
+          <form id="admin-form" class="admin-form">
+            <label for="admin-key">Admin dashboard key</label>
+            <div class="admin-key-row"><input id="admin-key" type="password" autocomplete="off" placeholder="Enter ADMIN_DASHBOARD_KEY" /><button class="upload-button" type="submit">Load chats</button></div>
+            <p id="admin-status" role="status"></p>
+          </form>
+          <div class="file-list-head"><p class="eyebrow">Server chat log</p><span id="admin-chat-count">0 chats</span></div>
+          <div id="admin-chat-list" class="admin-chat-list"></div>
+        </section>
+
         <section id="training-view" class="view-panel training-view" hidden>
           <div class="training-heading">
             <div>
@@ -151,6 +169,8 @@
             <div class="cost-card"><span>Output tokens</span><strong id="output-tokens">0</strong><small>generated</small></div>
           </div>
           <div class="cost-rate" id="cost-rate">Rates loading…</div>
+          <div class="file-list-head"><p class="eyebrow">Daily cost</p><span id="cost-daily-count">0 days</span></div>
+          <div id="daily-cost-list" class="daily-cost-list"></div>
           <div class="file-list-head"><p class="eyebrow">Recent requests</p><span id="cost-recent-count">0 requests</span></div>
           <div id="cost-list" class="cost-list"></div>
         </section>
