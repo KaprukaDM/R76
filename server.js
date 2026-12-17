@@ -92,6 +92,8 @@ Grounding rules:
 - Treat the knowledge base as the source of truth for this initial version.
 - Never make up a commission rate, payment amount, account status, approval outcome, delivery date, support contact, or UI control.
 - If the question is not answered by the knowledge base, say that R76 does not have that information yet and recommend checking the Partner Central account, email notification, category officer, or Partner Central support as appropriate.
+- For broad, non-account-specific questions, you may use reliable general knowledge to explain concepts or common ecommerce terms. Clearly label it as general guidance when it is not sourced from Kapruka documents.
+- Never use general knowledge to invent or override Kapruka-specific fees, policies, category rules, payment schedules, approval timelines, contacts, or account information. For those, use the supplied Kapruka sources or the hotline fallback.
 - If the answer is not in the knowledge base, or the user needs account-specific help, tell them to contact the Kapruka Partner Central WhatsApp hotline: https://web.whatsapp.com/send?phone=94703839839
 - You can clarify or rephrase the knowledge base, but do not claim to access the partner's account.
 - If the user asks about a specific product, order, shipment, payment, or voucher record, explain that R76 cannot see their account data and tell them where to check in Partner Central.
@@ -111,7 +113,7 @@ const upload = multer({
   }),
   limits: { fileSize: 10 * 1024 * 1024, files: 10 },
   fileFilter: (_req, file, callback) => {
-    const allowed = new Set(['.txt', '.md', '.csv', '.json', '.pdf', '.docx', '.html', '.htm']);
+    const allowed = new Set(['.txt', '.md', '.csv', '.json', '.xml', '.pdf', '.docx', '.html', '.htm']);
     callback(null, allowed.has(path.extname(file.originalname).toLowerCase()));
   },
 });
@@ -137,7 +139,7 @@ function htmlToText(html) {
 
 async function extractFileText(filePath) {
   const extension = path.extname(filePath).toLowerCase();
-  if (['.txt', '.md', '.csv', '.json'].includes(extension)) return fs.readFile(filePath, 'utf8');
+  if (['.txt', '.md', '.csv', '.json', '.xml'].includes(extension)) return fs.readFile(filePath, 'utf8');
   const buffer = await fs.readFile(filePath);
   if (extension === '.pdf') return (await pdfParse(buffer)).text;
   if (extension === '.docx') return (await mammoth.extractRawText({ buffer })).value;
@@ -232,7 +234,9 @@ function findCategoriesInMessages(messages) {
 }
 
 function isCategoryContactRequest(message) {
-  return /\b(category|contact|number|phone|person|officer|handler|handling|more information|details)\b/i.test(message);
+  const normalized = message.toLowerCase();
+  return /\b(contact|number|phone|person|officer|handler|handling)\b/i.test(normalized)
+    || (/\bmore information\b/i.test(normalized) && /\b(category person|category officer|contact)\b/i.test(normalized));
 }
 
 function categoryContactReply(contact, language) {
@@ -278,7 +282,7 @@ app.get('/api/files', async (_req, res) => {
 
 app.post('/api/files', upload.array('files', 10), (req, res) => {
   const files = (req.files || []).map((file) => ({ name: file.originalname, size: file.size }));
-  if (!files.length) return res.status(400).json({ error: 'Choose a supported TXT, MD, CSV, JSON, PDF, DOCX, HTML, or HTM file.' });
+  if (!files.length) return res.status(400).json({ error: 'Choose a supported TXT, MD, CSV, JSON, XML, PDF, DOCX, HTML, or HTM file.' });
   res.status(201).json({ files, message: 'Files uploaded. R76 will use them as additional knowledge.' });
 });
 
