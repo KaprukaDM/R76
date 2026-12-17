@@ -124,6 +124,7 @@ h1 { font-size: 22px; letter-spacing: -0.8px; }
 .send-button:disabled { cursor: wait; opacity: .55; }
 .disclaimer { max-width: 720px; margin: 10px auto 0; color: #a3aea7; font-size: 10px; text-align: center; }
 .chat-upload-status { max-width: 720px; min-height: 15px; margin: 6px auto 0; color: var(--green); font-size: 10px; text-align: left; }
+.chat-attachments { display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; margin: 8px auto 0; }.pending-image { position: relative; width: 58px; height: 58px; overflow: hidden; border: 1px solid #dfe6df; border-radius: 10px; background: var(--paper); }.pending-image img { width: 100%; height: 100%; object-fit: cover; }.remove-pending-image { position: absolute; top: 2px; right: 2px; display: grid; width: 18px; height: 18px; place-items: center; padding: 0; color: #fff; background: rgba(13,61,54,.85); border: 0; border-radius: 50%; font-size: 14px; line-height: 1; }.message-attachments { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }.message-attachments img { display: block; width: 130px; max-height: 130px; object-fit: cover; border: 1px solid rgba(20,91,79,.16); border-radius: 9px; }.message-attachments span { padding: 5px 8px; color: var(--muted); background: #f0f3ee; border-radius: 7px; font-size: 10px; }
 
 .files-view { padding: 42px clamp(22px, 6vw, 90px); overflow-y: auto; }
 .files-heading { display: flex; align-items: flex-start; justify-content: space-between; max-width: 720px; width: 100%; margin: 0 auto 28px; }

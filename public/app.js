@@ -47,12 +47,14 @@ const adminStatus = document.querySelector('#admin-status');
 const adminChatList = document.querySelector('#admin-chat-list');
 const adminChatCount = document.querySelector('#admin-chat-count');
 const chatFileInput = document.querySelector('#chat-file-input');
+const chatAttachments = document.querySelector('#chat-attachments');
 const chatUploadStatus = document.querySelector('#chat-upload-status');
 
 const historyStorageKey = 'r76-chat-history-v1';
 const sessionStorageKey = 'r76-session-id';
 let conversation = [];
 let currentChatId = null;
+let pendingChatImages = [];
 let clientSessionId = localStorage.getItem(sessionStorageKey);
 if (!clientSessionId) {
   clientSessionId = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -74,7 +76,10 @@ function saveChatHistory(history) {
 }
 
 function persistCurrentConversation() {
-  const messages = conversation.filter((message) => message?.content);
+  const messages = conversation.filter((message) => message?.content).map((message) => ({
+    ...message,
+    images: Array.isArray(message.images) ? message.images.map((image) => ({ name: image.name })) : [],
+  }));
   if (!messages.some((message) => message.role === 'user')) return;
   const history = getChatHistory();
   const firstQuestion = messages.find((message) => message.role === 'user')?.content || 'New conversation';
@@ -103,7 +108,7 @@ function renderConversation() {
   conversation.forEach((message) => {
     if (message.role === 'user') {
       lastQuestion = message.content;
-      addMessage('user', message.content);
+      addMessage('user', message.content, { images: message.images || [] });
     } else if (message.role === 'assistant') {
       addMessage('assistant', message.content, { question: lastQuestion });
     }
@@ -162,7 +167,27 @@ function showWelcome() {
     </div>`;
 }
 
-function addMessage(role, content, { temporary = false, question = '' } = {}) {
+function renderImageAttachments(container, images = []) {
+  if (!images.length) return;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'message-attachments';
+  images.forEach((image) => {
+    if (image.dataUrl) {
+      const preview = document.createElement('img');
+      preview.src = image.dataUrl;
+      preview.alt = image.name || 'Attached image';
+      preview.title = image.name || 'Attached image';
+      wrapper.appendChild(preview);
+    } else {
+      const label = document.createElement('span');
+      label.textContent = `📎 ${image.name || 'Attached image'}`;
+      wrapper.appendChild(label);
+    }
+  });
+  container.appendChild(wrapper);
+}
+
+function addMessage(role, content, { temporary = false, question = '', images = [] } = {}) {
   const row = document.createElement('div');
   row.className = `message ${role}${temporary ? ' typing' : ''}`;
   if (temporary) {
@@ -173,7 +198,10 @@ function addMessage(role, content, { temporary = false, question = '' } = {}) {
     row.innerHTML = `<div class="message-label">${label}</div><div><div class="message-bubble"></div>${trainAction}</div>`;
     const bubble = row.querySelector('.message-bubble');
     if (role === 'assistant') renderAssistantContent(bubble, content);
-    else bubble.textContent = content;
+    else {
+      bubble.textContent = content;
+      renderImageAttachments(bubble, images);
+    }
     const trainButton = row.querySelector('.train-reply');
     if (trainButton) trainButton.addEventListener('click', () => openTrainingFromReply(question, content));
   }
@@ -212,8 +240,12 @@ async function sendMessage(content) {
 
   input.value = '';
   input.style.height = 'auto';
-  conversation.push({ role: 'user', content: text });
-  addMessage('user', text);
+  const attachedImages = pendingChatImages.slice();
+  pendingChatImages = [];
+  renderPendingChatImages();
+  chatUploadStatus.textContent = '';
+  conversation.push({ role: 'user', content: text, images: attachedImages });
+  addMessage('user', text, { images: attachedImages });
   const typing = addMessage('assistant', '', { temporary: true });
   setBusy(true);
 
@@ -221,7 +253,7 @@ async function sendMessage(content) {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: conversation, sessionId: clientSessionId }),
+      body: JSON.stringify({ messages: conversation.map(({ role, content }) => ({ role, content })), images: attachedImages.map((image) => image.dataUrl).filter(Boolean), sessionId: clientSessionId }),
     });
     const data = await response.json();
     typing.remove();
@@ -261,6 +293,9 @@ clearButton.addEventListener('click', () => {
   persistCurrentConversation();
   conversation = [];
   currentChatId = null;
+  pendingChatImages = [];
+  renderPendingChatImages();
+  chatUploadStatus.textContent = '';
   showWelcome();
   input.focus();
 });
@@ -378,16 +413,55 @@ async function uploadKnowledgeFiles(files) {
   return data;
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPendingChatImages() {
+  chatAttachments.innerHTML = '';
+  chatAttachments.hidden = !pendingChatImages.length;
+  pendingChatImages.forEach((image, index) => {
+    const item = document.createElement('div');
+    item.className = 'pending-image';
+    const preview = document.createElement('img');
+    preview.src = image.dataUrl;
+    preview.alt = image.name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-pending-image';
+    remove.textContent = '×';
+    remove.title = `Remove ${image.name}`;
+    remove.addEventListener('click', () => {
+      pendingChatImages.splice(index, 1);
+      renderPendingChatImages();
+      chatUploadStatus.textContent = pendingChatImages.length ? `${pendingChatImages.length} image${pendingChatImages.length === 1 ? '' : 's'} ready.` : '';
+    });
+    item.append(preview, remove);
+    chatAttachments.appendChild(item);
+  });
+}
+
 chatFileInput.addEventListener('change', async () => {
-  if (!chatFileInput.files.length) return;
-  const count = chatFileInput.files.length;
-  chatUploadStatus.textContent = `Uploading ${count} file${count === 1 ? '' : 's'}…`;
+  const selected = [...chatFileInput.files].filter((file) => ['image/png', 'image/jpeg', 'image/webp'].includes(file.type));
+  if (!selected.length) return;
+  const available = Math.max(0, 4 - pendingChatImages.length);
+  const files = selected.slice(0, available).filter((file) => file.size <= 8 * 1024 * 1024);
+  if (!files.length) {
+    chatUploadStatus.textContent = 'Choose PNG, JPEG, or WebP images up to 8 MB each (maximum 4 images).';
+    chatFileInput.value = '';
+    return;
+  }
+  chatUploadStatus.textContent = 'Preparing image…';
   try {
-    const data = await uploadKnowledgeFiles(chatFileInput.files);
-    chatUploadStatus.textContent = data.message || `${count} file${count === 1 ? '' : 's'} uploaded. Ask R76 about it.`;
-    await loadFiles();
-    setTimeout(() => { chatUploadStatus.textContent = ''; }, 5000);
-    return data;
+    const images = await Promise.all(files.map(async (file) => ({ name: file.name, dataUrl: await readFileAsDataUrl(file) })));
+    pendingChatImages.push(...images);
+    renderPendingChatImages();
+    chatUploadStatus.textContent = `${pendingChatImages.length} image${pendingChatImages.length === 1 ? '' : 's'} ready. Ask about the image and send.`;
   } catch (error) {
     chatUploadStatus.textContent = error.message;
   } finally {

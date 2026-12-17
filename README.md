@@ -46,6 +46,8 @@ Use the **Files** tab in the frontend to add more partner documents. Uploaded te
 
 Set `ADMIN_DASHBOARD_KEY` in the server environment to enable the protected **Chats** tab. Chat logs and daily usage are stored locally in ignored files; production deployments should use persistent storage for long-term retention.
 
+The paperclip in the chat composer is separate from the Files tab: it attaches up to four PNG, JPEG, or WebP images to the current question for visual analysis. Those chat attachments are shown in the conversation and are not added to training knowledge.
+
 Use the **Training** tab to save a question and the exact answer R76 should use. An exact repeat of a trained question returns the saved answer directly; related questions receive the saved examples as human-approved guidance for the model.
 
 Use the **Cost** tab to see OpenAI request count, input/output tokens, and an estimated USD total based on the configured model rates. Configure `OPENAI_INPUT_COST_PER_MILLION` and `OPENAI_OUTPUT_COST_PER_MILLION` when pricing changes.

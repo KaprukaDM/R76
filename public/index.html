@@ -67,11 +67,12 @@
 
           <div class="composer-wrap">
             <form id="chat-form" class="composer">
-              <input id="chat-file-input" type="file" name="chat-files" multiple accept=".txt,.md,.csv,.json,.xml,.pdf,.docx,.html,.htm,.png,.jpg,.jpeg,.webp" hidden />
-              <label class="chat-upload-button" for="chat-file-input" title="Upload knowledge files" aria-label="Upload knowledge files">📎</label>
+              <input id="chat-file-input" type="file" name="chat-images" multiple accept=".png,.jpg,.jpeg,.webp" hidden />
+              <label class="chat-upload-button" for="chat-file-input" title="Attach images to this question" aria-label="Attach images to this question">📎</label>
               <textarea id="message-input" rows="1" placeholder="Ask R76 about Partner Central…" aria-label="Message R76"></textarea>
               <button id="send-button" class="send-button" type="submit" aria-label="Send message"><span>↑</span></button>
             </form>
+            <div id="chat-attachments" class="chat-attachments" aria-live="polite" hidden></div>
             <p id="chat-upload-status" class="chat-upload-status" role="status"></p>
             <p class="disclaimer">R76 uses the initial and uploaded knowledge base. It cannot access your account or live records.</p>
           </div>
