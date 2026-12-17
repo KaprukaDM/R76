@@ -365,7 +365,7 @@ chatFileInput.addEventListener('change', async () => {
   chatUploadStatus.textContent = `Uploading ${count} file${count === 1 ? '' : 's'}…`;
   try {
     const data = await uploadKnowledgeFiles(chatFileInput.files);
-    chatUploadStatus.textContent = `${count} file${count === 1 ? '' : 's'} uploaded. Ask R76 about it.`;
+    chatUploadStatus.textContent = data.message || `${count} file${count === 1 ? '' : 's'} uploaded. Ask R76 about it.`;
     await loadFiles();
     setTimeout(() => { chatUploadStatus.textContent = ''; }, 5000);
     return data;
