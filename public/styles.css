@@ -115,13 +115,15 @@ h1 { font-size: 22px; letter-spacing: -0.8px; }
 .thinking-copy { color: var(--muted); font-size: 11px; font-style: italic; }
 
 .composer-wrap { padding: 9px clamp(22px, 6vw, 90px) 24px; }
-.composer { display: flex; align-items: flex-end; gap: 10px; max-width: 720px; margin: 0 auto; padding: 8px 8px 8px 17px; background: var(--paper); border: 1px solid #dfe6df; border-radius: 17px; box-shadow: 0 9px 25px rgba(34,65,56,.05); }
+.composer { display: flex; align-items: flex-end; gap: 10px; max-width: 720px; margin: 0 auto; padding: 8px 8px 8px 10px; background: var(--paper); border: 1px solid #dfe6df; border-radius: 17px; box-shadow: 0 9px 25px rgba(34,65,56,.05); }
+.chat-upload-button { display: grid; flex: 0 0 32px; width: 32px; height: 38px; place-items: center; color: var(--muted); border-radius: 10px; cursor: pointer; font-size: 17px; transition: color .2s, background .2s; }.chat-upload-button:hover { color: var(--green); background: #eef4ed; }
 .composer textarea { flex: 1; min-height: 24px; max-height: 120px; padding: 8px 0; resize: none; color: var(--ink); background: transparent; border: 0; outline: none; font-size: 14px; line-height: 1.4; }
 .composer textarea::placeholder { color: #99a59e; }
 .send-button { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; color: var(--green-dark); background: var(--lime); border: 0; border-radius: 11px; font-size: 22px; transition: transform .2s, background .2s; }
 .send-button:hover { background: #d5f17e; transform: translateY(-1px); }
 .send-button:disabled { cursor: wait; opacity: .55; }
 .disclaimer { max-width: 720px; margin: 10px auto 0; color: #a3aea7; font-size: 10px; text-align: center; }
+.chat-upload-status { max-width: 720px; min-height: 15px; margin: 6px auto 0; color: var(--green); font-size: 10px; text-align: left; }
 
 .files-view { padding: 42px clamp(22px, 6vw, 90px); overflow-y: auto; }
 .files-heading { display: flex; align-items: flex-start; justify-content: space-between; max-width: 720px; width: 100%; margin: 0 auto 28px; }

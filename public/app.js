@@ -38,6 +38,8 @@ const outputTokens = document.querySelector('#output-tokens');
 const costRate = document.querySelector('#cost-rate');
 const costRecentCount = document.querySelector('#cost-recent-count');
 const costList = document.querySelector('#cost-list');
+const chatFileInput = document.querySelector('#chat-file-input');
+const chatUploadStatus = document.querySelector('#chat-upload-status');
 
 const historyStorageKey = 'r76-chat-history-v1';
 let conversation = [];
@@ -339,14 +341,38 @@ uploadForm.addEventListener('submit', async (event) => {
   [...fileInput.files].forEach((file) => body.append('files', file));
   uploadStatus.textContent = 'Uploading…';
   try {
-    const response = await fetch('/api/files', { method: 'POST', body });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Upload failed.');
+    const data = await uploadKnowledgeFiles(fileInput.files);
     uploadStatus.textContent = data.message;
     fileInput.value = '';
     await loadFiles();
   } catch (error) {
     uploadStatus.textContent = error.message;
+  }
+});
+
+async function uploadKnowledgeFiles(files) {
+  const body = new FormData();
+  [...files].forEach((file) => body.append('files', file));
+  const response = await fetch('/api/files', { method: 'POST', body });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Upload failed.');
+  return data;
+}
+
+chatFileInput.addEventListener('change', async () => {
+  if (!chatFileInput.files.length) return;
+  const count = chatFileInput.files.length;
+  chatUploadStatus.textContent = `Uploading ${count} file${count === 1 ? '' : 's'}…`;
+  try {
+    const data = await uploadKnowledgeFiles(chatFileInput.files);
+    chatUploadStatus.textContent = `${count} file${count === 1 ? '' : 's'} uploaded. Ask R76 about it.`;
+    await loadFiles();
+    setTimeout(() => { chatUploadStatus.textContent = ''; }, 5000);
+    return data;
+  } catch (error) {
+    chatUploadStatus.textContent = error.message;
+  } finally {
+    chatFileInput.value = '';
   }
 });
 
