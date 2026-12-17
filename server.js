@@ -84,7 +84,9 @@ Conversation context:
 
 Category contact routing:
 - When the user asks for more information, a category person, a category phone number, or category-specific help, inspect the category contact list in the knowledge base.
-- If exactly one category is clear from the current message or conversation, give only that category person's name and phone number.
+- If exactly one category is clear from the current message or conversation, give the relevant category person's name when useful.
+- Include that person's phone number only when the user explicitly asks for a phone number, contact number, telephone number, mobile number, WhatsApp number, or how to call them.
+- Do not offer or reveal the number proactively when the user only asks which category to use.
 - If no category is clear, ask which category the user means. Give a short example such as Clothing, Electronics, Grocery, or Cosmetics. Do not guess a category or contact person.
 - If the request is general Partner Central support and not category-specific, use the WhatsApp hotline fallback above.
 
@@ -92,6 +94,7 @@ Grounding rules:
 - Treat the knowledge base as the source of truth for this initial version.
 - Never make up a commission rate, payment amount, account status, approval outcome, delivery date, support contact, or UI control.
 - If the question is not answered by the knowledge base, say that R76 does not have that information yet and recommend checking the Partner Central account, email notification, category officer, or Partner Central support as appropriate.
+- For product-category questions, use the category sitemap files when possible. Give the complete path as Main category > Subcategory > Sub-subcategory when the product is specific enough to identify it. If only the main category is clear, give only the main category and do not guess a deeper path.
 - For broad, non-account-specific questions, you may use reliable general knowledge to explain concepts or common ecommerce terms. Clearly label it as general guidance when it is not sourced from Kapruka documents.
 - Never use general knowledge to invent or override Kapruka-specific fees, policies, category rules, payment schedules, approval timelines, contacts, or account information. For those, use the supplied Kapruka sources or the hotline fallback.
 - If the answer is not in the knowledge base, or the user needs account-specific help, tell them to contact the Kapruka Partner Central WhatsApp hotline: https://web.whatsapp.com/send?phone=94703839839
@@ -227,9 +230,18 @@ function findCategoriesInMessages(messages) {
     .filter((message) => message.role === 'user')
     .map((message) => message.content.toLowerCase())
     .join('\n');
-  return categoryContacts.filter((contact) => {
+  const userMatches = categoryContacts.filter((contact) => {
     const aliases = categoryAliases[contact.category] || [contact.category.toLowerCase()];
     return aliases.some((alias) => new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\b`, 'i').test(userText));
+  });
+  if (userMatches.length) return userMatches;
+  const assistantText = messages
+    .filter((message) => message.role === 'assistant')
+    .map((message) => message.content.toLowerCase())
+    .join('\n');
+  return categoryContacts.filter((contact) => {
+    const aliases = categoryAliases[contact.category] || [contact.category.toLowerCase()];
+    return aliases.some((alias) => new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\b`, 'i').test(assistantText));
   });
 }
 
@@ -239,10 +251,20 @@ function isCategoryContactRequest(message) {
     || (/\bmore information\b/i.test(normalized) && /\b(category person|category officer|contact)\b/i.test(normalized));
 }
 
-function categoryContactReply(contact, language) {
-  if (language === 'Sinhala Unicode') return `${contact.category} කාණ්ඩය සඳහා සම්බන්ධතා පුද්ගලයා: ${contact.person}. දුරකථන: ${contact.phone}.`;
-  if (language.startsWith('Singlish')) return `${contact.category} category eke contact person: ${contact.person}. Phone: ${contact.phone}.`;
-  return `${contact.category} category contact: ${contact.person}. Phone: ${contact.phone}.`;
+function isPhoneNumberRequest(message) {
+  return /\b(phone|telephone|mobile|whatsapp|call|contact\s+number|phone\s+number|telephone\s+number|mobile\s+number)\b/i.test(message);
+}
+
+function categoryContactReply(contact, language, includePhone) {
+  if (language === 'Sinhala Unicode') return includePhone
+    ? `${contact.category} කාණ්ඩය සඳහා සම්බන්ධතා පුද්ගලයා: ${contact.person}. දුරකථන: ${contact.phone}.`
+    : `${contact.category} කාණ්ඩය සඳහා සම්බන්ධතා පුද්ගලයා: ${contact.person}.`;
+  if (language.startsWith('Singlish')) return includePhone
+    ? `${contact.category} category eke contact person: ${contact.person}. Phone: ${contact.phone}.`
+    : `${contact.category} category eke contact person: ${contact.person}.`;
+  return includePhone
+    ? `${contact.category} category contact: ${contact.person}. Phone: ${contact.phone}.`
+    : `${contact.category} category contact: ${contact.person}.`;
 }
 
 function categoryClarificationReply(language) {
@@ -367,7 +389,7 @@ app.post('/api/chat', async (req, res) => {
   if (isCategoryContactRequest(cleanMessages.at(-1).content)) {
     const matchedCategories = findCategoriesInMessages(cleanMessages);
     if (matchedCategories.length === 1) {
-      return res.json({ reply: categoryContactReply(matchedCategories[0], replyLanguage), routedCategory: matchedCategories[0].category });
+      return res.json({ reply: categoryContactReply(matchedCategories[0], replyLanguage, isPhoneNumberRequest(cleanMessages.at(-1).content)), routedCategory: matchedCategories[0].category });
     }
     if (matchedCategories.length !== 1) {
       return res.json({ reply: categoryClarificationReply(replyLanguage), needsCategory: true });
